@@ -503,6 +503,8 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
                 var type when type == typeof(News) => await _unitOfWork.News.GetByIdAsync(id),
                 var type when type == typeof(Partner) => await _unitOfWork.Partners.GetByIdAsync(id),
                 var type when type == typeof(Hall) => await _unitOfWork.Halls.GetByIdAsync(id),
+                var type when type == typeof(Event) => await _unitOfWork.Events.GetByIdAsync(id),
+                var type when type == typeof(Festival) => await _unitOfWork.Festivals.GetByIdAsync(id),
                 _ => await _unitOfWork.GetRepository<TEntity>().GetOneAsync(id)
             };
             return (TEntity?)entity;

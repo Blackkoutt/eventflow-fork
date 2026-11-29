@@ -1,9 +1,14 @@
-﻿using EventFlowAPI.DB.Entities;
+using EventFlowAPI.DB.Entities;
+using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Repositories.Interfaces.BaseInterfaces;
 
 namespace EventFlowAPI.Logic.Repositories.Interfaces
 {
-    public interface IFestivalRepository : IGenericRepository<Festival>
+    public interface IFestivalRepository : IEntityRepository<Festival>
     {
+        Task<IReadOnlyList<Festival>> GetPageAsync(FestivalQuery query);
+        Task<IReadOnlyList<Festival>> GetActiveWithAnyEventAsync(IEnumerable<int> eventIds);
+        Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
+        Task<IReadOnlyList<Festival>> GetAllAsync();
     }
 }
