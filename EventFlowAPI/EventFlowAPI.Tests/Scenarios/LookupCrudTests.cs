@@ -153,8 +153,6 @@ namespace EventFlowAPI.Tests.Scenarios
             second.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         }
 
-        // Seeded items are used by other records; such items are soft-deleted, the rest removed.
-        // Either way the API answers the same on every database.
         [Theory]
         [MemberData(nameof(Routes))]
         public async Task Deleting_a_seeded_item_removes_it_from_the_list(string key)
