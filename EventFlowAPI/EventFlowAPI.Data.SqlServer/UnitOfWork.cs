@@ -81,7 +81,6 @@ namespace EventFlowAPI.Data.SqlServer
         public IHallRepository Halls => _halls;
         public ISeatRepository Seats => _seats;
 
-        // Repositories not yet moved to specific methods (blocks 4-6)
         private Dictionary<Type, IRepository> InitRepositoriesDictionary()
         {
             return new Dictionary<Type, IRepository>
