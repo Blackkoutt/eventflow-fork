@@ -45,7 +45,7 @@ const EventCard = ({ event, isArchived = false }: EventCardProps) => {
         alt={`Zdjęcie wydarzenia ${event.title}`}
       />
       <div className="px-4 pb-6 flex flex-row justify-start items-end gap-5 w-full">
-        <div className="flex flex-col justify-start h-[100%] pt-16 items-center gap-[14px] min-w-[180px]">
+        <div className="flex flex-col justify-start h-full pt-16 items-center gap-[14px] min-w-[180px]">
           <div className="flex flex-row justify-center items-center gap-3">
             <FontAwesomeIcon
               icon={faLocationDot}
@@ -79,7 +79,7 @@ const EventCard = ({ event, isArchived = false }: EventCardProps) => {
             </div>
           )}
         </div>
-        <div className="w-[1px] bg-black h-[120px]"></div>
+        <div className="w-px bg-black h-[120px]"></div>
         <div className="flex flex-col justify-start items-start gap-2 min-h-[170px]">
           <div className="flex flex-row justify-start items-center gap-1">
             <i

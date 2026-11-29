@@ -10,10 +10,7 @@ export const HallUpdateSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Nr sali jest wymagany",
-        invalid_type_error: "Nr sali jest wymagany",
-      })
+      .number({ error: "Nr sali jest wymagany" })
       .refine((val) => val >= 1 && val < Number.MAX_VALUE, "Nr sali musi być większy od 0")
   ),
 
@@ -25,10 +22,7 @@ export const HallUpdateSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Cena wynajmu za godzinę jest wymagana",
-        invalid_type_error: "Cena wynajmu za godzinę jest wymagana",
-      })
+      .number({ error: "Cena wynajmu za godzinę jest wymagana" })
       .refine((val) => val >= 0 && val < 1000, "Cena sali musi być z przedziału (0-1000) zł")
   ),
 
@@ -56,10 +50,7 @@ export const HallUpdateSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Typ sali jest wymagany",
-        invalid_type_error: "Typ sali jest wymagany",
-      })
+      .number({ error: "Typ sali jest wymagany" })
       .refine((val) => val >= 1 && val < Number.MAX_VALUE, "Id typu sali musi być większe od 0")
   ),
 

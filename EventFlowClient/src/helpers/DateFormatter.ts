@@ -1,3 +1,4 @@
+import "temporal-polyfill/global";
 import { DateFormat } from "./enums/DateFormatEnum";
 
 const ParseDate = (input: string): Date | null => {
@@ -77,7 +78,22 @@ const FormatDateForCalendar = (date: Date | string) => {
   return `${year}-${month}-${day} ${hours}:${minutes}`;
 };
 
-const FormatDate = (date: string | number | undefined | null, dateFormat: DateFormat): string => {
+const ToCalendarDateTime = (date: Date | string): Temporal.ZonedDateTime => {
+  const value = typeof date === "string" ? new Date(date) : date;
+  return Temporal.Instant.fromEpochMilliseconds(value.getTime()).toZonedDateTimeISO(Temporal.Now.timeZoneId());
+};
+
+const ToCalendarDate = (date: Date | string): Temporal.PlainDate => {
+  return ToCalendarDateTime(date).toPlainDate();
+};
+
+const FromCalendarDateTime = (value: Temporal.ZonedDateTime | Temporal.PlainDate | string): string => {
+  if (typeof value === "string") return value;
+  if (value instanceof Temporal.PlainDate) return `${value.toString()} 00:00`;
+  return value.toPlainDateTime().toString({ smallestUnit: "minute" }).replace("T", " ");
+};
+
+const FormatDate =(date: string | number | undefined | null, dateFormat: DateFormat): string => {
   if (date == undefined || date == null) return "";
   const dateObj = new Date(date);
   let formatter: Intl.DateTimeFormat;
@@ -137,6 +153,9 @@ const DateFormatter = {
   FormatDate,
   ParseDate,
   FormatDateForCalendar,
+  ToCalendarDateTime,
+  ToCalendarDate,
+  FromCalendarDateTime,
 };
 
 export default DateFormatter;

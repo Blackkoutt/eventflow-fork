@@ -24,41 +24,43 @@ namespace EventFlowAPI.Data.SqlServer.Queries
 
         public static IQueryable<TEntity> SortBy<TEntity>(this IQueryable<TEntity> query, string? sortBy, SortDirection sortDirection) where TEntity : class
         {
+            var sorted = false;
             if (!string.IsNullOrEmpty(sortBy))
             {
-                PropertyInfo? property = typeof(TEntity)
-                                        .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                                        .FirstOrDefault(p => p.Name.Equals(sortBy, StringComparison.OrdinalIgnoreCase));
-                if (property == null) return query;
-
-                var parameter = Expression.Parameter(typeof(TEntity), "x");
-
-                // Create the property access expression (x.PropertyName)
-                var propertyAccess = Expression.MakeMemberAccess(parameter, property);
-
-                // Create the sorting lambda expression (x => x.PropertyName)
-                var orderByExpression = Expression.Lambda(propertyAccess, parameter);
-
-                // Get method name
-                string methodName = (sortDirection == SortDirection.DESC) ? "OrderByDescending" : "OrderBy";
-
-                // Use reflection to get the correct method
-                MethodInfo orderByMethod = typeof(Queryable).GetMethods()
-                .Where(m => m.Name == methodName && m.GetParameters().Length == 2)
-                    .Single()
-                    .MakeGenericMethod(typeof(TEntity), property.PropertyType);
-
-                var invokedMethodResult = orderByMethod.Invoke(
-                            obj: null,
-                            parameters: new object[] { query, orderByExpression });
-
-                if (invokedMethodResult == null)
-                    throw new Exception();
-
-                return (IQueryable<TEntity>)invokedMethodResult;
-
+                var property = FindProperty<TEntity>(sortBy);
+                if (property != null)
+                {
+                    var methodName = sortDirection == SortDirection.DESC ? nameof(Queryable.OrderByDescending) : nameof(Queryable.OrderBy);
+                    query = query.OrderByProperty(property, methodName);
+                    sorted = true;
+                }
             }
-            return query;
+
+            var idProperty = FindProperty<TEntity>("Id");
+            if (idProperty == null || idProperty.Name.Equals(sortBy, StringComparison.OrdinalIgnoreCase))
+            {
+                return query;
+            }
+
+            return query.OrderByProperty(idProperty, sorted ? nameof(Queryable.ThenBy) : nameof(Queryable.OrderBy));
+        }
+
+        private static PropertyInfo? FindProperty<TEntity>(string name)
+        {
+            return typeof(TEntity)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static IQueryable<TEntity> OrderByProperty<TEntity>(this IQueryable<TEntity> query, PropertyInfo property, string methodName)
+        {
+            var parameter = Expression.Parameter(typeof(TEntity), "x");
+            var orderByExpression = Expression.Lambda(Expression.MakeMemberAccess(parameter, property), parameter);
+            var orderByMethod = typeof(Queryable).GetMethods()
+                .Single(m => m.Name == methodName && m.GetParameters().Length == 2)
+                .MakeGenericMethod(typeof(TEntity), property.PropertyType);
+            var orderedQuery = orderByMethod.Invoke(null, [query, orderByExpression]) ?? throw new InvalidOperationException();
+            return (IQueryable<TEntity>)orderedQuery;
         }
 
         public static IQueryable<TEntity> ByName<TEntity>(this IQueryable<TEntity> queryable, INameableQuery query)

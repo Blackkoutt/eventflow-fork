@@ -9,7 +9,7 @@ interface BuyEventPassTypeProps {
 
 const BuyEventPassType = ({ item, onClick }: BuyEventPassTypeProps) => {
   return (
-    <article className="flex flex-col gap-8 justify-start items-start shadow-xl px-16 py-10 rounded-lg border-[1px] border-[#efefef] bg-white">
+    <article className="flex flex-col gap-8 justify-start items-start shadow-xl px-16 py-10 rounded-lg border border-[#efefef] bg-white">
       <h2 className="text-black">{item.name.toLocaleUpperCase()}</h2>
       <ul className="list-disc text-textPrimary ">
         <li>Długość trwania: {item.validityPeriodInMonths} mies</li>

@@ -7,7 +7,7 @@ import { ApiEndpoint } from "../../../helpers/enums/ApiEndpointEnum";
 import { HTTPStatusCode } from "../../../helpers/enums/HTTPStatusCode";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 import { toast } from "react-toastify";
 import { FAQUpdateRequest, FAQUpdateSchema } from "../../../models/update_schemas/FAQUpdateSchema";
@@ -35,7 +35,7 @@ const ModifyFAQDialog = forwardRef<HTMLDialogElement, ModifyFAQDialogProps>(
 
     console.log(item);
     const methods = useForm<FAQUpdateRequest>({
-      resolver: zodResolver(FAQUpdateSchema),
+      resolver: zodFormResolver(FAQUpdateSchema),
       defaultValues: {
         question: item?.question,
         answer: item?.answer,

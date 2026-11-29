@@ -3,7 +3,7 @@ import Dialog from "../common/Dialog";
 import { User } from "../../models/response_models";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { UserInfoRequest, UserInfoSchema } from "../../models/create_schemas/UserInfoSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../helpers/zodFormResolver";
 import useApi from "../../hooks/useApi";
 import { ApiEndpoint } from "../../helpers/enums/ApiEndpointEnum";
 import Input from "../common/forms/Input";
@@ -31,7 +31,7 @@ const ChangeAdditionalInfoDialog = forwardRef<HTMLDialogElement, ChangeAdditiona
     const [actionPerformed, setActionPerformed] = useState(false);
 
     const methods = useForm<UserInfoRequest>({
-      resolver: zodResolver(UserInfoSchema),
+      resolver: zodFormResolver(UserInfoSchema),
       defaultValues: {
         street: user.street ?? null,
         houseNumber: (user.houseNumber === 0 ? null : user.houseNumber) ?? null,

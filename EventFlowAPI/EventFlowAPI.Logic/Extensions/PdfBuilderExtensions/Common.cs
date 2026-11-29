@@ -42,17 +42,12 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
             column.Item()
             .PaddingTop(options.PaddingTop)
             .PaddingBottom(options.PaddingBottom)
-            .Row(row =>
+            .Text(text =>
             {
-                row.AutoItem()
-                .Text(options.Label)
-                .Style(options.LabelStyle);
-
-                row.AutoItem()
-                .PaddingLeft(5)
-               .Text(options.Value)
-               .Style(options.ValueStyle);
-            });      
+                text.Span(options.Label).Style(options.LabelStyle);
+                text.Span(" ").Style(options.ValueStyle);
+                text.Span(options.Value).Style(options.ValueStyle);
+            });
         }
     }
 }

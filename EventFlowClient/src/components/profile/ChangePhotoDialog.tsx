@@ -3,7 +3,7 @@ import { User } from "../../models/response_models";
 import ApiClient from "../../services/api/ApiClientService";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { UserInfoRequest, UserInfoSchema } from "../../models/create_schemas/UserInfoSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../helpers/zodFormResolver";
 import Input from "../common/forms/Input";
 import FormButton from "../common/forms/FormButton";
 import { MaxFileSizeAndTypeValidator } from "../../models/validators/MaxFileSizeValidator";
@@ -28,7 +28,7 @@ const ChangePhotoDialog = forwardRef<HTMLDialogElement, ChangePhotoDialogProps>(
     const [actionPerformed, setActionPerformed] = useState(false);
 
     const methods = useForm<UserInfoRequest>({
-      resolver: zodResolver(UserInfoSchema),
+      resolver: zodFormResolver(UserInfoSchema),
       defaultValues: {
         street: user.street ?? null,
         houseNumber: (user.houseNumber === 0 ? null : user.houseNumber) ?? null,

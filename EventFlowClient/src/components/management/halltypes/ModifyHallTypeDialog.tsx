@@ -7,7 +7,7 @@ import { ApiEndpoint } from "../../../helpers/enums/ApiEndpointEnum";
 import { HTTPStatusCode } from "../../../helpers/enums/HTTPStatusCode";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 import Input from "../../common/forms/Input";
 import { toast } from "react-toastify";
@@ -50,7 +50,7 @@ const ModifyHallTypeDialog = forwardRef<HTMLDialogElement, ModifyHallTypeDialogP
     const [selectedEquipment, setSelectedEquipment] = useState<SelectOption[]>([]);
 
     const methods = useForm<HallTypeUpdateRequest>({
-      resolver: zodResolver(HallTypeUpdateSchema),
+      resolver: zodFormResolver(HallTypeUpdateSchema),
       defaultValues: {
         name: item?.name,
         description: item?.description ?? null,

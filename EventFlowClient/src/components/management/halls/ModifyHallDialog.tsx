@@ -18,7 +18,7 @@ import {
   HallUpdateSchema,
 } from "../../../models/update_schemas/HallUpdateSchema";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 import Input from "../../common/forms/Input";
 import Select from "../../common/forms/Select";
@@ -54,7 +54,7 @@ const ModifyHallDialog = forwardRef<HTMLDialogElement, ModifyHallDialogProps>(
     const [selectedOption, setSelectedOption] = useState<SelectOption>();
 
     const methods = useForm<HallUpdateRequest>({
-      resolver: zodResolver(HallUpdateSchema),
+      resolver: zodFormResolver(HallUpdateSchema),
       defaultValues: {
         hallNr: hall?.hallNr,
         rentalPricePerHour: hall?.rentalPricePerHour,
@@ -257,7 +257,7 @@ const ModifyHallDialog = forwardRef<HTMLDialogElement, ModifyHallDialogProps>(
         const parsedSeatRequest = SeatSchema.safeParse(seatRequest);
 
         if (!parsedSeatRequest.success) {
-          const errors = parsedSeatRequest.error.errors
+          const errors = parsedSeatRequest.error.issues
             .map((err) => `${err.path.join(".")}: ${err.message}`)
             .join(", ");
           throw new Error(errors);
@@ -350,7 +350,7 @@ const ModifyHallDialog = forwardRef<HTMLDialogElement, ModifyHallDialogProps>(
                       </div>
                     </div>
                   </div>
-                  <div className="self-stretch min-w-[1px] bg-black"></div>
+                  <div className="self-stretch min-w-px bg-black"></div>
                   <div className="pl-3 flex flex-col justify-centers items-start gap-3">
                     <article className="flex flex-col justify-start items-start gap-1 w-full">
                       <h5 className="text-center font-semibold text-base w-full">Typy miejsc:</h5>

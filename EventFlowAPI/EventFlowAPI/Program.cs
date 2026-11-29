@@ -1,14 +1,13 @@
 ﻿using EventFlowAPI.Enums;
 using EventFlowAPI.Extensions;
 using EventFlowAPI.Logic.Enums;
-using QuestPDF.Infrastructure;
 using Serilog;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Set QuestPDF License
-QuestPDF.Settings.License = LicenseType.Community;
+// PDF generation (QuestPDF license and fonts)
+builder.AddPdfGeneration();
 
 // Database (relational, object-relational or NoSQL, chosen by "Database:Provider")
 builder.AddDatabase();

@@ -21,7 +21,7 @@ const Accordion = ({ header, content }: AccordionProps) => {
   }, [trigger]);
 
   return (
-    <div className="border-[#4C4C4C] border-[1px] rounded-[35px] py-4 px-5 flex flex-col justify-start items-start">
+    <div className="border-[#4C4C4C] border rounded-[35px] py-4 px-5 flex flex-col justify-start items-start">
       <div className="flex flex-row justify-between items-center w-full">
         <h3 className="w-full font-semibold text-lg">{header}</h3>
         <button
@@ -33,7 +33,7 @@ const Accordion = ({ header, content }: AccordionProps) => {
       </div>
       <div className={`accordion-content ${contentClass}`}>
         <div>
-          <div className="h-[1px] w-full bg-[#4C4C4C] my-4"></div>
+          <div className="h-px w-full bg-[#4C4C4C] my-4"></div>
           <p className="text-textPrimary">{content}</p>
         </div>
       </div>

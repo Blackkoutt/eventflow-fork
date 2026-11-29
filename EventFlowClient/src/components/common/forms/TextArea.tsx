@@ -75,8 +75,8 @@ const TextArea = ({
             htmlFor={name}
             className={`absolute transition-all text-[#2F2F2F] duration-300 cursor-text ${
               isFocused || getValues(name)
-                ? "-translate-y-[18px] text-[12px] text-black"
-                : "-translate-y-[10px] text-lg"
+                ? "translate-y-[-18px] text-[12px] text-black"
+                : "translate-y-[-10px] text-lg"
             }`}
           >
             {label}

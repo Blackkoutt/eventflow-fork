@@ -29,10 +29,14 @@ const EventsManagement = () => {
   const [eventsService] = useState(() => createEventsServicePlugin());
   const calendar = useCalendarApp({
     views: [createViewMonthGrid(), createViewWeek()],
-    selectedDate: DateFormatter.FormatDateForCalendar(new Date()).split(" ")[0],
+    selectedDate: DateFormatter.ToCalendarDate(new Date()),
     callbacks: {
       onEventClick(calendarEvent) {
-        onModify(calendarEvent as EventEntity);
+        onModify({
+          ...calendarEvent,
+          start: DateFormatter.FromCalendarDateTime(calendarEvent.start),
+          end: DateFormatter.FromCalendarDateTime(calendarEvent.end),
+        } as EventEntity);
         //console.log("onEventClick", calendarEvent as EventEntity);
       },
     },
@@ -44,8 +48,8 @@ const EventsManagement = () => {
     if (calendar) {
       const formattedEvents = events.map((e) => ({
         ...e,
-        start: DateFormatter.FormatDateForCalendar(e.start),
-        end: DateFormatter.FormatDateForCalendar(e.end),
+        start: DateFormatter.ToCalendarDateTime(e.start),
+        end: DateFormatter.ToCalendarDateTime(e.end),
         location: `Sala nr ${e.hall?.hallNr}`,
       }));
       console.log(events);

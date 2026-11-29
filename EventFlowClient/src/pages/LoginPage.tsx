@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { faEnvelope, faKey } from "@fortawesome/free-solid-svg-icons";
 import { UserLoginRequest, userLoginSchema } from "../models/create_schemas/auth/UserLoginSchema";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../helpers/zodFormResolver";
 import loginHero from "../assets/loginHero.png";
 import Checkbox from "../components/common/Checkbox";
 import { Link, useNavigate } from "react-router-dom";
@@ -19,7 +19,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const methods = useForm<UserLoginRequest>({
-    resolver: zodResolver(userLoginSchema),
+    resolver: zodFormResolver(userLoginSchema),
   });
   const { handleSubmit, formState } = methods;
   const { errors, isSubmitting } = formState;

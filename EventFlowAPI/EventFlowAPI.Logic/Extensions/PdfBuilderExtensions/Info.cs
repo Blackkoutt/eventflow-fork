@@ -52,7 +52,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
                     .Row(row =>
                     {
                         row.Spacing(25);
-                        row.AutoItem().Column(column =>
+                        row.RelativeItem().Column(column =>
                         {
                             column.AddTextItem(options.HallNr);
                             column.AddTextItem(options.HallType);
@@ -60,7 +60,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
                             column.AddTextItem(options.HallDimensions);
                             column.AddTextItem(options.HallStageArea());
                         });
-                        row.AutoItem().Column(column =>
+                        row.RelativeItem().Column(column =>
                         {
                             if (options.HallRent != null)
                             {

@@ -11,18 +11,12 @@ export const HallRentUpdateSchema = z
         return Number(value);
       },
       z
-        .number({
-          required_error: "Sala jest wymagana",
-          invalid_type_error: "Sala jest wymagana",
-        })
+        .number({ error: "Sala jest wymagana" })
         .refine((val) => val >= 1 && val < Number.MAX_VALUE, "Id sali musi być większe od 0.")
     ),
 
     additionalServicesIds: z.array(
-      z.number({
-        required_error: "Dodatkowe usługi są wymagane",
-        invalid_type_error: "Niepoprawny typ wartości",
-      })
+      z.number({ error: (issue) => (issue.input === undefined ? "Dodatkowe usługi są wymagane" : "Niepoprawny typ wartości") })
     ),
 
     startDate: z

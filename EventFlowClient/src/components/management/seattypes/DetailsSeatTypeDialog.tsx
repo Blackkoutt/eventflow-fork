@@ -31,7 +31,7 @@ const DetailsSeatTypeDialog = forwardRef<HTMLDialogElement, DetailsSeatTypeDialo
                   Poniżej przedstawiono szczegóły dotyczące wybranego typu sali
                 </p>
               </div>
-              <div className="flex flex-col justify-center items-center gap-2 -translate-x-[45px]">
+              <div className="flex flex-col justify-center items-center gap-2 translate-x-[-45px]">
                 <LabelText labelWidth={214} label="ID:" text={item.id} gap={10} />
                 <LabelText labelWidth={214} label="Nazwa:" text={item.name} gap={10} />
                 <LabelText labelWidth={214} label="Opis:" text={item.description} gap={10} />

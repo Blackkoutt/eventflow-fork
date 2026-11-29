@@ -3,7 +3,7 @@ import {
   UserRegisterRequest,
   userRegisterSchema,
 } from "../models/create_schemas/auth/UserRegisterSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../helpers/zodFormResolver";
 import registerHero from "../assets/registerHero.png";
 import Input from "../components/common/forms/Input";
 import { faEnvelope, faKey, faUserCircle } from "@fortawesome/free-solid-svg-icons";
@@ -18,7 +18,7 @@ import { HTTPStatusCode } from "../helpers/enums/HTTPStatusCode";
 
 const RegisterPage = () => {
   const methods = useForm<UserRegisterRequest>({
-    resolver: zodResolver(userRegisterSchema),
+    resolver: zodFormResolver(userRegisterSchema),
   });
   const { handleSubmit, formState } = methods;
   const { errors, isSubmitting } = formState;

@@ -78,7 +78,7 @@ const DeleteEventPassTypeDialog = forwardRef<HTMLDialogElement, DeleteEventPassT
                   Czy na pewno chcesz usunąć ten typ karnetu ?
                 </p>
               </div>
-              <div className="flex flex-col justify-center items-center gap-2 -translate-x-[46px]">
+              <div className="flex flex-col justify-center items-center gap-2 translate-x-[-46px]">
                 <LabelText labelWidth={210} label="ID:" text={item.id} gap={10} />
                 <LabelText labelWidth={210} label="Nazwa:" text={item.name} gap={10} />
                 <LabelText

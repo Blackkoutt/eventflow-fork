@@ -4,7 +4,7 @@ export const EventPassSchema = z.object({
   passTypeId: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({ required_error: "Należy podać typ karnetu." })
+      .number({ error: "Należy podać typ karnetu." })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {

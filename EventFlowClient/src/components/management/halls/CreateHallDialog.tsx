@@ -7,7 +7,7 @@ import { ApiEndpoint } from "../../../helpers/enums/ApiEndpointEnum";
 import { HTTPStatusCode } from "../../../helpers/enums/HTTPStatusCode";
 import { faCheck, faCouch, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 import Input from "../../common/forms/Input";
 import Select from "../../common/forms/Select";
@@ -51,7 +51,7 @@ const CreateHallDialog = forwardRef<HTMLDialogElement, CreateHallDialogProps>(
     const [currentMaxNumberCols, setCurrentMaxNumberCols] = useState(10);
 
     const methods = useForm<HallRequest>({
-      resolver: zodResolver(HallSchema),
+      resolver: zodFormResolver(HallSchema),
       defaultValues: {
         maxNumberOfSeatsRows: 10,
         maxNumberOfSeatsColumns: 10,
@@ -244,7 +244,7 @@ const CreateHallDialog = forwardRef<HTMLDialogElement, CreateHallDialogProps>(
         const parsedSeatRequest = SeatSchema.safeParse(seatRequest);
 
         if (!parsedSeatRequest.success) {
-          const errors = parsedSeatRequest.error.errors
+          const errors = parsedSeatRequest.error.issues
             .map((err) => `${err.path.join(".")}: ${err.message}`)
             .join(", ");
           throw new Error(errors);
@@ -335,7 +335,7 @@ const CreateHallDialog = forwardRef<HTMLDialogElement, CreateHallDialogProps>(
                     </div>
                   </div>
                 </div>
-                <div className="self-stretch min-w-[1px] bg-black"></div>
+                <div className="self-stretch min-w-px bg-black"></div>
                 <div className="pl-3 flex flex-col justify-centers items-start gap-4">
                   <article className="flex flex-col justify-start items-start gap-1 w-full">
                     <h5 className="text-center font-semibold text-base w-full">Typy miejsc:</h5>

@@ -9,10 +9,7 @@ export const ReservationSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Typ płatności jest wymagany",
-        invalid_type_error: "Typ płatności jest wymagany",
-      })
+      .number({ error: "Typ płatności jest wymagany" })
       .refine((val) => val >= 1 && val <= 2, "Id typu płatności musi być równe 1 lub 2.")
   ),
   ticketId: z.preprocess(
@@ -23,10 +20,7 @@ export const ReservationSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Bilet jest wymagany",
-        invalid_type_error: "Bilet jest wymagany",
-      })
+      .number({ error: "Bilet jest wymagany" })
       .refine(
         (val) => val >= 1 && val < Number.MAX_VALUE,
         "Id biletu musi być mniejsze od MAX_VALUE."

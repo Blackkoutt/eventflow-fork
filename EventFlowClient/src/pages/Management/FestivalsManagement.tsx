@@ -31,10 +31,14 @@ const FestivalsManagement = () => {
   const [dragAndDrop] = useState(() => createDragAndDropPlugin());
   const calendar = useCalendarApp({
     views: [createViewMonthGrid(), createViewWeek()],
-    selectedDate: DateFormatter.FormatDateForCalendar(new Date()).split(" ")[0],
+    selectedDate: DateFormatter.ToCalendarDate(new Date()),
     callbacks: {
       onEventClick(calendarEvent) {
-        onModify(calendarEvent as Festival);
+        onModify({
+          ...calendarEvent,
+          start: DateFormatter.FromCalendarDateTime(calendarEvent.start),
+          end: DateFormatter.FromCalendarDateTime(calendarEvent.end),
+        } as Festival);
       },
     },
     plugins: [eventsService, dragAndDrop],
@@ -46,8 +50,8 @@ const FestivalsManagement = () => {
     if (calendar) {
       const formattedFestivals = festivals.map((e) => ({
         ...e,
-        start: DateFormatter.FormatDateForCalendar(e.start),
-        end: DateFormatter.FormatDateForCalendar(e.end),
+        start: DateFormatter.ToCalendarDateTime(e.start),
+        end: DateFormatter.ToCalendarDateTime(e.end),
       }));
       console.log(festivals);
       eventsService.set(formattedFestivals);

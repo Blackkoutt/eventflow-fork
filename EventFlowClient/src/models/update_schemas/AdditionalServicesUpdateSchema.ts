@@ -4,10 +4,7 @@ export const AdditionalServiceUpdateSchema = z.object({
   price: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        required_error: "Cena jest wymagana",
-        invalid_type_error: "Niepoprawny typ wartości",
-      })
+      .number({ error: (issue) => (issue.input === undefined ? "Cena jest wymagana" : "Niepoprawny typ wartości") })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val != null && val != undefined) {
@@ -18,7 +15,7 @@ export const AdditionalServiceUpdateSchema = z.object({
   ),
 
   description: z
-    .string({ invalid_type_error: "Niepoprawny typ wartości" })
+    .string({ error: "Niepoprawny typ wartości" })
     .optional()
     .nullable()
     .transform((val) => (val === "" ? null : val))

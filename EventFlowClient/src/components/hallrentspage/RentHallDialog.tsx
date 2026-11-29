@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useState } from "react";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../helpers/zodFormResolver";
 import { AdditionalServices, EventEntity, Hall, HallRent } from "../../models/response_models";
 import { HallRentRequest, HallRentSchema } from "../../models/create_schemas/HallRentSchema";
 import MultiSelect from "../common/forms/MultiSelect";
@@ -47,7 +47,7 @@ const RentHallDialog = forwardRef<HTMLDialogElement, RentHallDialogProps>(
     const [eventsService] = useState(() => createEventsServicePlugin());
     const calendar = useCalendarApp({
       views: [createViewMonthGrid(), createViewWeek()],
-      selectedDate: DateFormatter.FormatDateForCalendar(new Date()).split(" ")[0],
+      selectedDate: DateFormatter.ToCalendarDate(new Date()),
       plugins: [eventsService],
       locale: "pl-PL",
     });
@@ -61,7 +61,7 @@ const RentHallDialog = forwardRef<HTMLDialogElement, RentHallDialogProps>(
     //const [selectedServices, setSelectedServices] = useState<AdditionalServices[]>();
 
     const methods = useForm<HallRentRequest>({
-      resolver: zodResolver(HallRentSchema),
+      resolver: zodFormResolver(HallRentSchema),
     });
     const { handleSubmit, formState, watch } = methods;
     const { errors, isSubmitting } = formState;
@@ -78,16 +78,16 @@ const RentHallDialog = forwardRef<HTMLDialogElement, RentHallDialogProps>(
           ...r,
           title: "Rezerwacja",
           location: `Sala nr ${hall?.hallNr}`,
-          start: DateFormatter.FormatDateForCalendar(r.startDate),
-          end: DateFormatter.FormatDateForCalendar(r.endDate),
+          start: DateFormatter.ToCalendarDateTime(r.startDate),
+          end: DateFormatter.ToCalendarDateTime(r.endDate),
         }));
 
         const formattedEvents = allEvents.map((e) => ({
           ...e,
           title: e.title || "Wydarzenie",
           location: `Sala nr ${hall?.hallNr}`,
-          start: DateFormatter.FormatDateForCalendar(e.start),
-          end: DateFormatter.FormatDateForCalendar(e.end),
+          start: DateFormatter.ToCalendarDateTime(e.start),
+          end: DateFormatter.ToCalendarDateTime(e.end),
         }));
 
         const allFormattedEvents = [...formattedRents, ...formattedEvents];
@@ -213,12 +213,12 @@ const RentHallDialog = forwardRef<HTMLDialogElement, RentHallDialogProps>(
                           />
                         </div>
                       </div>
-                      <div className="bg-[#4c4c4c] h-[1px] w-full"></div>
+                      <div className="bg-[#4c4c4c] h-px w-full"></div>
                       <div className="flex flex-col justify-center items-center gap-3 w-full">
                         <p className="text-black font-semibold text-base text-center">
                           Podsumowanie rezerwacji:
                         </p>
-                        <div className="flex flex-col justify-center items-center gap-2 -translate-x-[30px]">
+                        <div className="flex flex-col justify-center items-center gap-2 translate-x-[-30px]">
                           <LabelText labelWidth={163} label="Typ płatności:" text="Płatność online" gap={10} />
                           <LabelText
                             label="Początek rezerwacji:"
