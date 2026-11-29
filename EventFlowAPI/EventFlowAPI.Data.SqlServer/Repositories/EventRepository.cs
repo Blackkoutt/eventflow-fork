@@ -19,10 +19,14 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         private IQueryable<Event> Active => WithDetails.Where(e => !e.IsDeleted && e.EndDate > DateTime.Now);
 
         public override Task<Event?> GetByIdAsync(int id)
-            => WithDetails.FirstOrDefaultAsync(e => e.Id == id);
+        {
+            return WithDetails.FirstOrDefaultAsync(e => e.Id == id);
+        }
 
         public Task<IReadOnlyList<Event>> GetPageAsync(EventQuery query)
-            => ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+        }
 
         public Task<IReadOnlyList<Event>> GetByIdsAsync(IEnumerable<int> ids)
         {
@@ -43,17 +47,24 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
-            => Table.AnyAsync(e => e.Id != excludedId && !e.IsDeleted && e.EndDate >= DateTime.Now &&
-                                   e.Name.ToLower() == name.ToLower());
+        {
+            return Table.AnyAsync(e => e.Id != excludedId && !e.IsDeleted && e.EndDate >= DateTime.Now &&
+                                       e.Name.ToLower() == name.ToLower());
+        }
 
         public Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedEventId = null)
-            => Table.AnyAsync(e => e.Id != excludedEventId &&
-                                   !e.IsDeleted &&
-                                   e.EndDate >= DateTime.Now &&
-                                   e.Hall.DefaultId == defaultHallId &&
-                                   startDate < e.EndDate &&
-                                   endDate > e.StartDate);
+        {
+            return Table.AnyAsync(e => e.Id != excludedEventId &&
+                                       !e.IsDeleted &&
+                                       e.EndDate >= DateTime.Now &&
+                                       e.Hall.DefaultId == defaultHallId &&
+                                       startDate < e.EndDate &&
+                                       endDate > e.StartDate);
+        }
 
-        public Task<IReadOnlyList<Event>> GetAllAsync() => ToListAsync(WithDetails);
+        public Task<IReadOnlyList<Event>> GetAllAsync()
+        {
+            return ToListAsync(WithDetails);
+        }
     }
 }

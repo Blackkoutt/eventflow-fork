@@ -18,13 +18,19 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                                        .AsSplitQuery();
 
         public override Task<Ticket?> GetByIdAsync(int id)
-            => WithDetails.FirstOrDefaultAsync(t => t.Id == id);
+        {
+            return WithDetails.FirstOrDefaultAsync(t => t.Id == id);
+        }
 
         public Task<IReadOnlyList<Ticket>> GetByFestivalAsync(int festivalId)
-            => ToListAsync(WithDetails.Where(t => t.FestivalId == festivalId));
+        {
+            return ToListAsync(WithDetails.Where(t => t.FestivalId == festivalId));
+        }
 
         public Task<IReadOnlyList<Ticket>> GetEventTicketsAsync(int eventId)
-            => ToListAsync(WithDetails.Where(t => t.FestivalId == null && t.EventId == eventId));
+        {
+            return ToListAsync(WithDetails.Where(t => t.FestivalId == null && t.EventId == eventId));
+        }
 
         public Task<IReadOnlyList<Ticket>> GetForEventsOrFestivalsAsync(IEnumerable<int> eventIds, IEnumerable<int> festivalIds)
         {
