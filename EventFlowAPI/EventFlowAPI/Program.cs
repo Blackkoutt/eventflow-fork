@@ -6,6 +6,8 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddServiceDefaults();
+
 // PDF generation (QuestPDF license and fonts)
 builder.AddPdfGeneration();
 
@@ -39,6 +41,8 @@ builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
+await app.ApplyDatabaseMigrationsAsync();
+
 // Test services
 app.AddServicesTests();
 
@@ -59,6 +63,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapDefaultEndpoints();
 
 app.Run();
 

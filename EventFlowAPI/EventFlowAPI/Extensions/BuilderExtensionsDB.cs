@@ -11,12 +11,7 @@ namespace EventFlowAPI.Extensions
         /// </summary>
         public static void AddDatabase(this WebApplicationBuilder builder)
         {
-            var providerName = builder.Configuration["Database:Provider"] ?? nameof(DatabaseProvider.SqlServer);
-            if (!Enum.TryParse<DatabaseProvider>(providerName, ignoreCase: true, out var provider))
-            {
-                throw new InvalidOperationException(
-                    $"Unknown database provider '{providerName}'. Allowed values: {string.Join(", ", Enum.GetNames<DatabaseProvider>())}.");
-            }
+            var provider = GetDatabaseProvider(builder.Configuration);
 
             switch (provider)
             {
@@ -26,6 +21,36 @@ namespace EventFlowAPI.Extensions
                 default:
                     throw new NotSupportedException($"The {provider} database provider is not implemented yet.");
             }
+        }
+
+        public static async Task ApplyDatabaseMigrationsAsync(this WebApplication app)
+        {
+            if (!app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+            {
+                return;
+            }
+
+            var provider = GetDatabaseProvider(app.Configuration);
+            switch (provider)
+            {
+                case DatabaseProvider.SqlServer:
+                    await app.Services.MigrateSqlServerDatabaseAsync();
+                    break;
+                default:
+                    throw new NotSupportedException($"Migrations for the {provider} database provider are not implemented yet.");
+            }
+        }
+
+        private static DatabaseProvider GetDatabaseProvider(IConfiguration configuration)
+        {
+            var providerName = configuration["Database:Provider"] ?? nameof(DatabaseProvider.SqlServer);
+            if (!Enum.TryParse<DatabaseProvider>(providerName, ignoreCase: true, out var provider))
+            {
+                throw new InvalidOperationException(
+                    $"Unknown database provider '{providerName}'. Allowed values: {string.Join(", ", Enum.GetNames<DatabaseProvider>())}.");
+            }
+
+            return provider;
         }
 
         private static string GetRequiredConnectionString(WebApplicationBuilder builder, string name)
