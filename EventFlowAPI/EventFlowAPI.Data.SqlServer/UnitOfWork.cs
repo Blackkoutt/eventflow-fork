@@ -85,7 +85,6 @@ namespace EventFlowAPI.Data.SqlServer
         public IEventPassRepository EventPasses => _eventPasses;
         public IHallRentRepository HallRents => _hallRents;
 
-        // TODO (block 6): only StatisticsService still uses GetRepository<T>() for these
         private Dictionary<Type, IRepository> InitRepositoriesDictionary()
         {
             return new Dictionary<Type, IRepository>

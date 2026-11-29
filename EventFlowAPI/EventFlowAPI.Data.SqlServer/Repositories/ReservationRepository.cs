@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventFlowAPI.Data.SqlServer.Repositories
 {
-    // TODO (block 6): GenericRepository stays only because StatisticsService still uses GetRepository<Reservation>()
     public sealed class ReservationRepository(APIContext context) : GenericRepository<Reservation>(context), IReservationRepository
     {
         private IQueryable<Reservation> WithDetails => _context.Reservation
