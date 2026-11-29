@@ -526,9 +526,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             if (rentEntity.IsExpired)
                 return HallRentError.HallRentIsExpired;
 
-           /* if (await _unitOfWork.HallTypes.GetByIdAsync(hallRequestDto.HallTypeId) == null)
-                return HallError.HallTypeNotFound;*/
-
             if (!IsSeatNumbersInHallAreUnique(hallRequestDto.Seats))
                 return HallError.SeatNumbersInHallAreNotUniqe;
 
@@ -568,9 +565,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
             if (eventEntity.IsExpired)
                 return EventError.EventIsExpired;
-
-            /*if (await _unitOfWork.HallTypes.GetByIdAsync(hallRequestDto.HallTypeId) == null)
-                return HallError.HallTypeNotFound;*/
 
             if (!IsSeatNumbersInHallAreUnique(hallRequestDto.Seats))
                 return HallError.SeatNumbersInHallAreNotUniqe;
