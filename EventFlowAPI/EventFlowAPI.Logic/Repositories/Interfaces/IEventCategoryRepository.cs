@@ -8,7 +8,6 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
     {
         Task<IReadOnlyList<EventCategory>> GetPageAsync(EventCategoryQuery query);
         Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
-        /// <summary>True when any event has this category, so it can only be soft-deleted.</summary>
         Task<bool> IsUsedAsync(int id);
     }
 }

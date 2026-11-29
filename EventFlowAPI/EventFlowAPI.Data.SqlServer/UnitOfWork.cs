@@ -79,7 +79,6 @@ namespace EventFlowAPI.Data.SqlServer
         public INewsRepository News => _news;
         public IFAQRepository FAQs => _faqs;
 
-        // Repositories not yet moved to specific methods (blocks 3-6)
         private Dictionary<Type, IRepository> InitRepositoriesDictionary()
         {
             return new Dictionary<Type, IRepository>
