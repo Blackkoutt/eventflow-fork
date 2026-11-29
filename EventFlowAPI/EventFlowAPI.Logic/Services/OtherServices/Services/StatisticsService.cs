@@ -1,185 +1,104 @@
-﻿using EventFlowAPI.DB.Entities;
-using EventFlowAPI.DB.Entities.Enums;
+﻿using EventFlowAPI.DB.Entities.Enums;
 using EventFlowAPI.Logic.DTO.Statistics.RequestDto;
 using EventFlowAPI.Logic.DTO.Statistics.ResponseDto;
-using EventFlowAPI.Logic.Enums;
 using EventFlowAPI.Logic.Helpers;
+using EventFlowAPI.Logic.Repositories.Interfaces;
 using EventFlowAPI.Logic.Services.OtherServices.Interfaces;
 using EventFlowAPI.Logic.UnitOfWork;
-using Serilog;
 
 namespace EventFlowAPI.Logic.Services.OtherServices.Services
 {
-    public class StatisticsService(
-        IUnitOfWork unitOfWork) : IStatisticsService
+    public class StatisticsService(IUnitOfWork unitOfWork) : IStatisticsService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
         private const int MAX_ELEMENTS_IN_PLOT = 5;
         private const int MIN_MAX_ELEMENTS_IN_PLOT = 3;
+
         public async Task<StatisticsResponseDto> GenerateStatistics(StatisticsRequestDto statisticsRequestDto)
         {
-            var totalIncome = await GenerateDefaultIncomeStatistics(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
+            var startDate = statisticsRequestDto.StartDate;
+            var endDate = statisticsRequestDto.EndDate;
 
-            HallRentStatistics? hallRentStatistics = null;
-            if (statisticsRequestDto.IncludeStatisticsAboutHallRent)
-                hallRentStatistics = await GenerateStatisticsAboutHallRent(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            EventStatistics? eventStatistics = null;
-            if (statisticsRequestDto.IncludeStatisticsAboutEvent)
-                eventStatistics = await GenerateStatisticsAboutEvents(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            EventPassStatistics? eventPassStatistics = null;
-            if (statisticsRequestDto.IncludeStatisticsAboutEventPasses)
-                eventPassStatistics = await GenerateStatisticsAboutEventPasses(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            FestivalStatistics? festivalStatistics = null;
-            if(statisticsRequestDto.IncludeStatisticsAboutFestivals)
-                festivalStatistics = await GenerateStatisticsAboutFestivals(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            ReservationStatistics? reservationStatistics = null;
-            if(statisticsRequestDto.IncludeStatisticsAboutReservations)
-                reservationStatistics = await GenerateStatisticsAboutReservations(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            PaymentStatistics? paymentStatistics = null;
-            if(statisticsRequestDto.IncludeStatisticsAboutPayments)
-                paymentStatistics = await GenerateStatisticsAboutPayments(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            UserStatistics? userStatistics = null;
-            if(statisticsRequestDto.IncludeStatisticsAboutUsers)
-                userStatistics = await GenerateStatisticsAboutUsers(statisticsRequestDto.StartDate, statisticsRequestDto.EndDate);
-
-            return new StatisticsResponseDto 
+            return new StatisticsResponseDto
             {
-                StartDate = statisticsRequestDto.StartDate,
-                EndDate = statisticsRequestDto.EndDate,
-                TotalIncome = totalIncome,
-                HallRentStatistics = hallRentStatistics,
-                EventStatistics = eventStatistics,
-                EventPassStatistics = eventPassStatistics,
-                FestivalStatistics = festivalStatistics,
-                ReservationStatistics = reservationStatistics,
-                PaymentStatistics = paymentStatistics, 
-                UserStatistics = userStatistics
+                StartDate = startDate,
+                EndDate = endDate,
+                TotalIncome = await GenerateDefaultIncomeStatistics(startDate, endDate),
+                HallRentStatistics = statisticsRequestDto.IncludeStatisticsAboutHallRent ? await GenerateStatisticsAboutHallRent(startDate, endDate) : null,
+                EventStatistics = statisticsRequestDto.IncludeStatisticsAboutEvent ? await GenerateStatisticsAboutEvents(startDate, endDate) : null,
+                EventPassStatistics = statisticsRequestDto.IncludeStatisticsAboutEventPasses ? await GenerateStatisticsAboutEventPasses(startDate, endDate) : null,
+                FestivalStatistics = statisticsRequestDto.IncludeStatisticsAboutFestivals ? await GenerateStatisticsAboutFestivals(startDate, endDate) : null,
+                ReservationStatistics = statisticsRequestDto.IncludeStatisticsAboutReservations ? await GenerateStatisticsAboutReservations(startDate, endDate) : null,
+                PaymentStatistics = statisticsRequestDto.IncludeStatisticsAboutPayments ? await GenerateStatisticsAboutPayments(startDate, endDate) : null,
+                UserStatistics = statisticsRequestDto.IncludeStatisticsAboutUsers ? await GenerateStatisticsAboutUsers(startDate, endDate) : null,
             };
         }
 
-        // *******************************
-        // Generate Data for Statistics
-        // *******************************
-
-
+        private async Task<(PaymentSummary HallRents, PaymentSummary EventPasses, PaymentSummary Reservations)> GetPaymentSummaries(DateTime startDate, DateTime endDate)
+        {
+            return (await _unitOfWork.HallRents.GetPaymentSummaryAsync(startDate, endDate),
+                    await _unitOfWork.EventPasses.GetPaymentSummaryAsync(startDate, endDate),
+                    await _unitOfWork.Reservations.GetPaymentSummaryAsync(startDate, endDate));
+        }
 
         private async Task<TotalIncomeStatistics> GenerateDefaultIncomeStatistics(DateTime startDate, DateTime endDate)
         {
-            var allNewHallRents = await _unitOfWork.GetRepository<HallRent>().GetAllAsync(q =>
-                                    q.Where(hr => hr.RentDate >= startDate && hr.RentDate <= endDate && !hr.IsDeleted));
-            var hallRentsIncome = allNewHallRents.Select(hr => hr.PaymentAmount).Sum();
+            var (hallRents, eventPasses, reservations) = await GetPaymentSummaries(startDate, endDate);
 
-            var allNewEventPasses = await _unitOfWork.GetRepository<EventPass>().GetAllAsync(q =>
-                                    q.Where(ep => (ep.StartDate >= startDate && ep.StartDate <= endDate) ||
-                                                  (ep.RenewalDate >= startDate && ep.RenewalDate <= endDate) &&
-                                                  !ep.IsDeleted));
-            var eventPassIncome = allNewEventPasses.Select(ep => ep.PaymentAmount).Sum();
-
-            var allNewReservations = await _unitOfWork.GetRepository<Reservation>().GetAllAsync(q =>
-                                    q.Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate && !r.IsDeleted && r.EventPassId == null));
-            var reservationIncome = allNewReservations.Select(r => r.PaymentAmount).Sum();
-
-            var totalIncome = hallRentsIncome + eventPassIncome + reservationIncome;
-                
             return new TotalIncomeStatistics
             {
-                HallRentsIncome = Math.Round((double)hallRentsIncome, 2),
-                EventPassesIncome = Math.Round((double)eventPassIncome, 2),
-                ReservationsIncome = Math.Round((double)reservationIncome, 2),
-                TotalIncome = Math.Round((double)totalIncome, 2),
+                HallRentsIncome = Math.Round((double)hallRents.Total, 2),
+                EventPassesIncome = Math.Round((double)eventPasses.Total, 2),
+                ReservationsIncome = Math.Round((double)reservations.Total, 2),
+                TotalIncome = Math.Round((double)(hallRents.Total + eventPasses.Total + reservations.Total), 2),
             };
         }
 
         private async Task<UserStatistics> GenerateStatisticsAboutUsers(DateTime startDate, DateTime endDate)
         {
-            var allUsers = await _unitOfWork.Users.GetAllAsync();
-            var totalUsersCount = allUsers.Count();
-
-            var newUsersCount = allUsers.Where(u => u.RegisteredDate >= startDate && u.RegisteredDate <= endDate).Count();
-
-            var userAgeSum = allUsers.Select(u => (DateTime.Now - u.DateOfBirth).TotalDays / 365).Sum();
-            var userAgeAvg = (int)(userAgeSum / allUsers.Count());
-
             return new UserStatistics
             {
-                TotalUsersCount = totalUsersCount,
-                NewRegistredUsersCount = newUsersCount,
-                UsersAgeAvg = userAgeAvg
+                TotalUsersCount = await _unitOfWork.Users.CountAsync(),
+                NewRegistredUsersCount = await _unitOfWork.Users.CountRegisteredInPeriodAsync(startDate, endDate),
+                UsersAgeAvg = (int)(await _unitOfWork.Users.GetAverageAgeAsync() ?? 0)
             };
         }
 
         private async Task<PaymentStatistics> GenerateStatisticsAboutPayments(DateTime startDate, DateTime endDate)
         {
-            var allNewHallRents = await _unitOfWork.GetRepository<HallRent>().GetAllAsync(q =>
-                                  q.Where(hr => hr.RentDate >= startDate && hr.RentDate <= endDate && !hr.IsDeleted));
-
-            var hallRentsIncome = allNewHallRents.Select(hr => hr.PaymentAmount).Sum();
-
-            var allNewOrRenewedEventPasses = await _unitOfWork.GetRepository<EventPass>().GetAllAsync(q =>
-                                            q.Where(ep => (ep.StartDate >= startDate && ep.StartDate <= endDate) ||
-                                                          (ep.RenewalDate >= startDate && ep.RenewalDate <= endDate) &&
-                                                          !ep.IsDeleted));
-
-            var eventPassIncome = allNewOrRenewedEventPasses.Select(ep => ep.PaymentAmount).Sum();
-
-            var allNewReservations = await _unitOfWork.GetRepository<Reservation>().GetAllAsync(q =>
-                                    q.Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate && !r.IsDeleted && r.EventPassId == null));
-            var reservationIncome = allNewReservations.Select(r => r.PaymentAmount).Sum();
-
-            var totalTransationsCount = allNewHallRents.Count() + allNewOrRenewedEventPasses.Count() + allNewReservations.Count();
-            var totalIncome = (double)(hallRentsIncome + eventPassIncome + reservationIncome);
+            var (hallRents, eventPasses, reservations) = await GetPaymentSummaries(startDate, endDate);
+            PaymentSummary[] summaries = [hallRents, eventPasses, reservations];
 
             var paymentTypesDict = PaymentTypeCatalogue.All
                                     .ToDictionary(
                                         x => x.Name,
-                                        x => (double)(allNewOrRenewedEventPasses.Count(ep => (int)ep.PaymentType == x.Id) +
-                                             allNewReservations.Count(r => (int)r.PaymentType == x.Id) +
-                                             allNewHallRents.Count(hr => (int)hr.PaymentType == x.Id)))
-                                             .OrderByDescending(x => x.Value)
-                                             .Take(MAX_ELEMENTS_IN_PLOT)
-                                             .ToDictionary();
+                                        x => (double)summaries.Sum(s => s.CountByType.GetValueOrDefault((PaymentType)x.Id)))
+                                    .OrderByDescending(x => x.Value)
+                                    .Take(MAX_ELEMENTS_IN_PLOT)
+                                    .ToDictionary();
 
             return new PaymentStatistics
             {
-                PaymentsCount = totalTransationsCount,
-                TotalTransactionsCost = totalIncome,
+                PaymentsCount = summaries.Sum(s => s.Count),
+                TotalTransactionsCost = (double)summaries.Sum(s => s.Total),
                 PaymentTypesDict = paymentTypesDict
             };
         }
 
         private async Task<ReservationStatistics> GenerateStatisticsAboutReservations(DateTime startDate, DateTime endDate)
         {
-            var allNewReservations = await _unitOfWork.GetRepository<Reservation>().GetAllAsync(q => q.Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate && !r.IsDeleted));
-            var allNewReservationsCount = allNewReservations.Count();
+            var newReservations = await _unitOfWork.Reservations.GetMadeInPeriodAsync(startDate, endDate);
+            var festivalReservationsCount = newReservations.Count(r => r.Ticket.FestivalId != null);
+            var eventReservationsCount = newReservations.Count(r => r.Ticket.FestivalId == null);
 
-            var allNewFestivalReservations = allNewReservations.Where(r => r.Ticket.FestivalId != null);
-            var allNewFestivalReservationsCount = allNewFestivalReservations.Count();
+            var reservationTicketsTypesDict = newReservations.GroupBy(r => r.Ticket.TicketTypeId)
+                                                .ToDictionary(group => group.First().Ticket.TicketType.Name, group => (double)group.Count())
+                                                .OrderByDescending(x => x.Value)
+                                                .Take(MAX_ELEMENTS_IN_PLOT)
+                                                .ToDictionary();
 
-            var allCanceledReservationsCount = (await _unitOfWork.GetRepository<Reservation>().GetAllAsync(q => q.Where(r => r.IsDeleted))).Count();
-
-            var allNewEventsReservations = allNewReservations.Where(r => r.Ticket.FestivalId == null);
-            var allNewEventsReservationsCount = allNewEventsReservations.Count();
-
-            var reservationFestivalEventsDict = new Dictionary<string, double>
-            { 
-                { "Wydarzenia", allNewEventsReservationsCount},
-                { "Festiwale", allNewFestivalReservationsCount}
-            };
-
-            var reservationTicketsTypesDict = allNewReservations.GroupBy(r => r.Ticket.TicketTypeId)
-                                                    .ToDictionary(group => group.First().Ticket.TicketType.Name, group => (double)group.Count())
-                                                    .OrderByDescending(x => x.Value)
-                                                    .Take(MAX_ELEMENTS_IN_PLOT)
-                                                    .ToDictionary();
-
-            var reservationSeatTypesDict = allNewReservations.SelectMany(r => r.Seats)
+            var reservationSeatTypesDict = newReservations.SelectMany(r => r.Seats)
                                             .GroupBy(s => s.SeatTypeId)
                                             .ToDictionary(group => group.First().SeatType.Name, group => (double)group.Count())
                                             .OrderByDescending(x => x.Value)
@@ -188,11 +107,15 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
 
             return new ReservationStatistics
             {
-                AllNewReservationsCount = allNewReservationsCount,
-                AllCanceledReservationsCount = allCanceledReservationsCount,
-                AllNewFestivalReservationsCount = allNewFestivalReservationsCount,
-                AllNewEventReservationsCount = allNewEventsReservationsCount,
-                ReservationFestivalEventsDict = reservationFestivalEventsDict,
+                AllNewReservationsCount = newReservations.Count,
+                AllCanceledReservationsCount = await _unitOfWork.Reservations.CountCancelledAsync(),
+                AllNewFestivalReservationsCount = festivalReservationsCount,
+                AllNewEventReservationsCount = eventReservationsCount,
+                ReservationFestivalEventsDict = new Dictionary<string, double>
+                {
+                    { "Wydarzenia", eventReservationsCount },
+                    { "Festiwale", festivalReservationsCount }
+                },
                 ReservationTicketsTypesDict = reservationTicketsTypesDict,
                 ReservationSeatTypesDict = reservationSeatTypesDict
             };
@@ -200,127 +123,78 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
 
         private async Task<FestivalStatistics> GenerateStatisticsAboutFestivals(DateTime startDate, DateTime endDate)
         {
-            var allFestivals = await _unitOfWork.Festivals.GetAllAsync();
-
-            var allAddedFestivals = allFestivals.Where(e => e.AddDate >= startDate && e.AddDate <= endDate && !e.IsDeleted);
-            var allAddedFestivalsCount = allAddedFestivals.Count();
-
-            var allFestivalsThatTookPlaceInTimePeriod = allFestivals.Where(e => startDate < e.EndDate && endDate > e.StartDate && !e.IsDeleted);
-            var allFestivalsThatTookPlaceInTimePeriodCount = allFestivalsThatTookPlaceInTimePeriod.Count();
-            var allCanceledFestivalsCount = allFestivals.Where(e => e.DeleteDate >= startDate && e.DeleteDate <= endDate && e.IsDeleted).Count();
-
-            int minutes = 0;
-            int eventsAvg = 0;
-            if (allFestivalsThatTookPlaceInTimePeriodCount > 0)
+            var festivals = await _unitOfWork.Festivals.GetTakingPlaceInPeriodAsync(startDate, endDate);
+            var festivalIds = festivals.Select(f => f.Id).ToList();
+            var income = await _unitOfWork.Reservations.GetFestivalTicketIncomeAsync(festivalIds);
+            TicketIncome IncomeOf(int festivalId)
             {
-                // Festival duration avg
-                Log.Information("Liczba festiwali w analizowanym okresie: {FestivalCount}", allFestivalsThatTookPlaceInTimePeriod.Count());
-                var durationSumInMinutes = allFestivalsThatTookPlaceInTimePeriod.Select(hr => (hr.EndDate - hr.StartDate).TotalMinutes).Sum();
-                Log.Information("Suma minut trwania festiwali: {TotalMinutes}", durationSumInMinutes);
-
-                var durationAvgInMinutes = durationSumInMinutes / allFestivalsThatTookPlaceInTimePeriodCount;
-                Log.Information("Średnia długość festiwali w minutach: {AverageDurationInMinutes}", durationAvgInMinutes);
-
-                int hours = (int)(durationAvgInMinutes / 60);
-                minutes = (int)durationAvgInMinutes;
-                Log.Information("Średnia długość festiwali: {Hours} godziny i {Minutes} minuty", hours, minutes);
-                //TimeSpan durationAvgTimeSpan = new TimeSpan(hours, minutes, 0);
-
-                // Festival event count avg
-                var eventCounts = allFestivalsThatTookPlaceInTimePeriod.Select(f => f.Events.Count).Sum();
-                eventsAvg = (int)(eventCounts / allFestivalsThatTookPlaceInTimePeriodCount);
+                return income.GetValueOrDefault(festivalId) ?? new TicketIncome(0, 0);
             }
-           
 
-            // Total eventsIncome
-            var totalIncome = (double)Math.Round(allFestivalsThatTookPlaceInTimePeriod
-                                .SelectMany(e => e.Tickets.Where(t => !t.IsDeleted && t.FestivalId != null)
-                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)
-                                        .Select(r => r.PaymentAmount))).Sum(), 2);
+            int durationAvgInMinutes = 0;
+            int eventsAvg = 0;
+            if (festivals.Count > 0)
+            {
+                durationAvgInMinutes = (int)(festivals.Sum(f => (f.EndDate - f.StartDate).TotalMinutes) / festivals.Count);
+                eventsAvg = festivals.Sum(f => f.Events.Count) / festivals.Count;
+            }
 
-            // Most popualar (most of reservations)
-            var mostPopularFestivalsDict = allFestivalsThatTookPlaceInTimePeriod
-                                .OrderByDescending(e => e.Tickets.Where(t => !t.IsDeleted && t.FestivalId != null)
-                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)).Count())
-                                        .Take(MAX_ELEMENTS_IN_PLOT)
-                                            .ToDictionary(e => e.Name, e => (double)(e.Tickets.Where(t => !t.IsDeleted && t.FestivalId != null)
-                                                .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)).Count()));
+            var mostPopularFestivalsDict = festivals.OrderByDescending(f => IncomeOf(f.Id).ReservationsCount)
+                                                    .Take(MAX_ELEMENTS_IN_PLOT)
+                                                    .ToDictionary(f => f.Name, f => (double)IncomeOf(f.Id).ReservationsCount);
 
-            // Most profitable festivals (max income from reservations)
-            var mostProfitableFestivalsDict = allFestivalsThatTookPlaceInTimePeriod
-                              .OrderByDescending(e => Math.Round(e.Tickets.Where(t => !t.IsDeleted && t.FestivalId != null)
-                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)
-                                        .Select(r => r.PaymentAmount)).Sum(), 2))
-                                            .Take(MAX_ELEMENTS_IN_PLOT)
-                                                .ToDictionary(e => e.Name, e => (double)(Math.Round(e.Tickets.Where(t => !t.IsDeleted && t.FestivalId != null)
-                                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)
-                                                        .Select(r => r.PaymentAmount)).Sum(), 2)));
-
-            var festivalIdsInPeriod = allFestivalsThatTookPlaceInTimePeriod.Select(f => f.Id).ToList();
-
-            var organizatorFestivalsDict = (await _unitOfWork.Partners.CountFestivalsAsync(PartnerKind.Organizer, festivalIdsInPeriod))
-                                                       .ToDictionary(o => o.Name, o => (double)o.FestivalCount)
-                                                       .OrderByDescending(f => f.Value).Take(MIN_MAX_ELEMENTS_IN_PLOT).ToDictionary();
-
-            var mediaPatronsFestivalsDict = (await _unitOfWork.Partners.CountFestivalsAsync(PartnerKind.MediaPatron, festivalIdsInPeriod))
-                                                       .ToDictionary(mp => mp.Name, mp => (double)mp.FestivalCount)
-                                                       .OrderByDescending(f => f.Value).Take(MIN_MAX_ELEMENTS_IN_PLOT).ToDictionary();
-
-            var sponsorsFestivalsDict = (await _unitOfWork.Partners.CountFestivalsAsync(PartnerKind.Sponsor, festivalIdsInPeriod))
-                                                       .ToDictionary(s => s.Name, s => (double)s.FestivalCount)
-                                                       .OrderByDescending(f => f.Value).Take(MIN_MAX_ELEMENTS_IN_PLOT).ToDictionary();
+            var mostProfitableFestivalsDict = festivals.OrderByDescending(f => IncomeOf(f.Id).Total)
+                                                       .Take(MAX_ELEMENTS_IN_PLOT)
+                                                       .ToDictionary(f => f.Name, f => (double)Math.Round(IncomeOf(f.Id).Total, 2));
 
             return new FestivalStatistics
             {
-                AllAddedFestivalsCount = allAddedFestivalsCount,
-                AllFestivalsThatTookPlaceInTimePeriod = allFestivalsThatTookPlaceInTimePeriodCount, 
-                AllCanceledFestivalsCount = allCanceledFestivalsCount,
-                DurationAvg = minutes,
+                AllAddedFestivalsCount = await _unitOfWork.Festivals.CountAddedInPeriodAsync(startDate, endDate),
+                AllFestivalsThatTookPlaceInTimePeriod = festivals.Count,
+                AllCanceledFestivalsCount = await _unitOfWork.Festivals.CountCancelledInPeriodAsync(startDate, endDate),
+                DurationAvg = durationAvgInMinutes,
                 EventCountAvg = eventsAvg,
-                TotalFestivalsIncome = totalIncome,
+                TotalFestivalsIncome = (double)Math.Round(income.Values.Sum(i => i.Total), 2),
                 MostPopularFestivals = mostPopularFestivalsDict,
                 MostProfitableFestivals = mostProfitableFestivalsDict,
-                OrganizatorFestivalsDict = organizatorFestivalsDict,
-                MediaPatronFestivalsDict = mediaPatronsFestivalsDict,
-                SponsorFestivalsDict = sponsorsFestivalsDict
+                OrganizatorFestivalsDict = await GetTopPartners(PartnerKind.Organizer, festivalIds),
+                MediaPatronFestivalsDict = await GetTopPartners(PartnerKind.MediaPatron, festivalIds),
+                SponsorFestivalsDict = await GetTopPartners(PartnerKind.Sponsor, festivalIds)
             };
+        }
 
+        private async Task<Dictionary<string, double>> GetTopPartners(PartnerKind kind, IEnumerable<int> festivalIds)
+        {
+            return (await _unitOfWork.Partners.CountFestivalsAsync(kind, festivalIds))
+                        .ToDictionary(p => p.Name, p => (double)p.FestivalCount)
+                        .OrderByDescending(p => p.Value)
+                        .Take(MIN_MAX_ELEMENTS_IN_PLOT)
+                        .ToDictionary();
         }
 
         private async Task<EventPassStatistics> GenerateStatisticsAboutEventPasses(DateTime startDate, DateTime endDate)
         {
-            var allEventPasses = await _unitOfWork.GetRepository<EventPass>().GetAllAsync();
+            var boughtEventPasses = await _unitOfWork.EventPasses.GetBoughtInPeriodAsync(startDate, endDate);
+            var renewedEventPasses = await _unitOfWork.EventPasses.GetRenewedInPeriodAsync(startDate, endDate);
+            var newOrRenewedEventPasses = boughtEventPasses.UnionBy(renewedEventPasses, ep => ep.Id).ToList();
 
-            var allBoughtEventPasses = allEventPasses.Where(ep => ep.StartDate >= startDate && ep.StartDate <= endDate && !ep.IsDeleted && (ep.RenewalDate == null || ep.RenewalDate == DateTime.MinValue));
-            var allBoughtEventPassesCount = allBoughtEventPasses.Count();
-
-            var allRenewedEventPasses = allEventPasses.Where(ep => ep.RenewalDate >= startDate && ep.RenewalDate <= endDate && !ep.IsDeleted);
-            var allRenewedEventPassesCount = allRenewedEventPasses.Count();
-
-            var allCanceledEventPassesCount = allEventPasses.Where(ep => ep.DeleteDate >= startDate && ep.DeleteDate <= endDate && ep.IsDeleted).Count();
-
-            var newOrRenewedEventPasses = allBoughtEventPasses.Union(allRenewedEventPasses);
-
-            var totalIncome = (double)Math.Round(newOrRenewedEventPasses.Select(ep => ep.PaymentAmount).Sum(), 2);
-
-            // Event Pass Types Dict
             var mostBoughtEventPassTypesDict = newOrRenewedEventPasses.GroupBy(ep => ep.PassTypeId)
                                                 .OrderByDescending(g => g.Count())
                                                 .Take(MAX_ELEMENTS_IN_PLOT)
-                                                .ToDictionary(group => $"{group.First().PassType.Name}", group => (double)group.Count());
-
+                                                .ToDictionary(group => group.First().PassType.Name, group => (double)group.Count());
 
             var mostProfitableEventsPassTypeDict = newOrRenewedEventPasses.GroupBy(ep => ep.PassTypeId)
-                                                .ToDictionary(g => g.First().PassType.Name, g => (double)Math.Round(g.Select(ep => ep.PaymentAmount).Sum(), 2))
+                                                .ToDictionary(g => g.First().PassType.Name, g => (double)Math.Round(g.Sum(ep => ep.PaymentAmount), 2))
                                                 .OrderByDescending(ep => ep.Value)
-                                                .Take(MAX_ELEMENTS_IN_PLOT).ToDictionary();
-                                                
+                                                .Take(MAX_ELEMENTS_IN_PLOT)
+                                                .ToDictionary();
+
             return new EventPassStatistics
             {
-                AllBougthEventPassesCount = allBoughtEventPassesCount,
-                AllRenewedEventPassesCount = allRenewedEventPassesCount,
-                AllCanceledEventPassesCount = allCanceledEventPassesCount,
-                TotalEventPassesIncome = totalIncome,
+                AllBougthEventPassesCount = boughtEventPasses.Count,
+                AllRenewedEventPassesCount = renewedEventPasses.Count,
+                AllCanceledEventPassesCount = await _unitOfWork.EventPasses.CountCancelledInPeriodAsync(startDate, endDate),
+                TotalEventPassesIncome = (double)Math.Round(newOrRenewedEventPasses.Sum(ep => ep.PaymentAmount), 2),
                 EventPassTypeDict = mostBoughtEventPassTypesDict,
                 MostProfitableEventsPassTypeDict = mostProfitableEventsPassTypeDict
             };
@@ -328,73 +202,42 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
 
         private async Task<EventStatistics> GenerateStatisticsAboutEvents(DateTime startDate, DateTime endDate)
         {
-            var allEvents = await _unitOfWork.Events.GetAllAsync();
-
-            var allAddedEvents = allEvents.Where(e => e.AddDate >= startDate && e.AddDate <= endDate && !e.IsDeleted);
-            var allAddedEventsCount = allAddedEvents.Count();
-
-            var allEventsThatTookPlaceInTimePeriod = allEvents.Where(e => startDate < e.EndDate && endDate > e.StartDate && !e.IsDeleted);
-            var allEventsThatTookPlaceInTimePeriodCount = allEventsThatTookPlaceInTimePeriod.Count();
-
-            var allCanceledEventsCount = allEvents.Where(e => e.DeleteDate >= startDate && e.DeleteDate <= endDate && e.IsDeleted).Count();
-
-            // Srednia długość eventów
-            int minutes = 0;
-            if(allEventsThatTookPlaceInTimePeriodCount > 0)
+            var events = await _unitOfWork.Events.GetTakingPlaceInPeriodAsync(startDate, endDate);
+            var income = await _unitOfWork.Reservations.GetEventTicketIncomeAsync(events.Select(e => e.Id));
+            TicketIncome IncomeOf(int eventId)
             {
-                var durationSumInMinutes = allEventsThatTookPlaceInTimePeriod.Select(hr => (hr.EndDate - hr.StartDate).TotalMinutes).Sum();
-                var durationAvgInMinutes = durationSumInMinutes / allEventsThatTookPlaceInTimePeriodCount;
-                int hours = (int)(durationAvgInMinutes / 60);
-                minutes = (int)durationAvgInMinutes;
+                return income.GetValueOrDefault(eventId) ?? new TicketIncome(0, 0);
             }
-            //TimeSpan durationAvgTimeSpan = new TimeSpan(hours, minutes, 0);
 
-            // Total eventsIncome
-            var totalIncome = (double)Math.Round(allEventsThatTookPlaceInTimePeriod.
-                                SelectMany(e => e.Tickets.Where(t => !t.IsDeleted && t.FestivalId == null)
-                                        .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)
-                                            .Select(r => r.PaymentAmount))).Sum(), 2);;
+            int durationAvgInMinutes = 0;
+            if (events.Count > 0)
+                durationAvgInMinutes = (int)(events.Sum(e => (e.EndDate - e.StartDate).TotalMinutes) / events.Count);
 
-            // Most popualar (most of reservations)
-            var mostPopularEventsDict = allEventsThatTookPlaceInTimePeriod
-                                .OrderByDescending(e => e.Tickets.Where(t => !t.IsDeleted && t.FestivalId == null)
-                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)).Count())
-                                        .Take(MAX_ELEMENTS_IN_PLOT)
-                                            .ToDictionary(e => e.Name, e => (double)(e.Tickets.Where(t => !t.IsDeleted && t.FestivalId == null)
-                                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)).Count()));
+            var mostPopularEventsDict = events.OrderByDescending(e => IncomeOf(e.Id).ReservationsCount)
+                                              .Take(MAX_ELEMENTS_IN_PLOT)
+                                              .ToDictionary(e => e.Name, e => (double)IncomeOf(e.Id).ReservationsCount);
 
-            // Most profitable events (max income from reservations)
-            var mostProfitableEventsDict = allEventsThatTookPlaceInTimePeriod
-                              .OrderByDescending(e => Math.Round(e.Tickets.Where(t => !t.IsDeleted && t.FestivalId == null)
-                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)
-                                        .Select(r => r.PaymentAmount)).Sum(), 2))
-                                            .Take(MAX_ELEMENTS_IN_PLOT)
-                                                .ToDictionary(e => e.Name, e => (double)(Math.Round(e.Tickets.Where(t => !t.IsDeleted && t.FestivalId == null)
-                                                    .SelectMany(t => t.Reservations.Where(r => r.EventPassId == null)
-                                                        .Select(r => r.PaymentAmount)).Sum(), 2)));
+            var mostProfitableEventsDict = events.OrderByDescending(e => IncomeOf(e.Id).Total)
+                                                 .Take(MAX_ELEMENTS_IN_PLOT)
+                                                 .ToDictionary(e => e.Name, e => (double)Math.Round(IncomeOf(e.Id).Total, 2));
 
-            // Events hall
-            var eventHallDict = allEventsThatTookPlaceInTimePeriod
-                                       .GroupBy(e => e.Hall.HallNr)
-                                       .OrderByDescending(g => g.Count())
-                                       .Take(MAX_ELEMENTS_IN_PLOT)
-                                       .ToDictionary(group => $"{group.First().Hall.HallNr}", group => (double)group.Count());
-
-            // Events category
-            var eventCategoryDict = allEventsThatTookPlaceInTimePeriod
-                                      .GroupBy(e => e.CategoryId)
+            var eventHallDict = events.GroupBy(e => e.Hall.HallNr)
                                       .OrderByDescending(g => g.Count())
                                       .Take(MAX_ELEMENTS_IN_PLOT)
-                                      .ToDictionary(group => $"{group.First().Category.Name}", group => (double)group.Count());
+                                      .ToDictionary(group => $"{group.Key}", group => (double)group.Count());
 
+            var eventCategoryDict = events.GroupBy(e => e.CategoryId)
+                                          .OrderByDescending(g => g.Count())
+                                          .Take(MAX_ELEMENTS_IN_PLOT)
+                                          .ToDictionary(group => group.First().Category.Name, group => (double)group.Count());
 
             return new EventStatistics
             {
-                AllAddedEventsCount = allAddedEventsCount,
-                AllEventsThatTookPlaceInTimePeriod = allEventsThatTookPlaceInTimePeriodCount,
-                AllCanceledEventsCount = allCanceledEventsCount,
-                DurationAvg = minutes,
-                TotalEventsIncome = totalIncome,
+                AllAddedEventsCount = await _unitOfWork.Events.CountAddedInPeriodAsync(startDate, endDate),
+                AllEventsThatTookPlaceInTimePeriod = events.Count,
+                AllCanceledEventsCount = await _unitOfWork.Events.CountCancelledInPeriodAsync(startDate, endDate),
+                DurationAvg = durationAvgInMinutes,
+                TotalEventsIncome = (double)Math.Round(income.Values.Sum(i => i.Total), 2),
                 MostPopularEvents = mostPopularEventsDict,
                 MostProfitableEvents = mostProfitableEventsDict,
                 EventHallDict = eventHallDict,
@@ -404,71 +247,45 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
 
         private async Task<HallRentStatistics> GenerateStatisticsAboutHallRent(DateTime startDate, DateTime endDate)
         {
-            var allHallRents = await _unitOfWork.GetRepository<HallRent>().GetAllAsync();
-            
-            var allAddedHallRents = allHallRents.Where(hr => hr.RentDate >= startDate && hr.RentDate <= endDate && !hr.IsDeleted);
-            var allAddedHallRentsCount = allAddedHallRents.Count();
+            var booked = await _unitOfWork.HallRents.GetPaymentSummaryAsync(startDate, endDate);
+            var hallRents = await _unitOfWork.HallRents.GetTakingPlaceInPeriodAsync(startDate, endDate);
 
-            var allHallRentsThatTookPlaceInTimePeriod = allHallRents.Where(hr => startDate < hr.EndDate && endDate > hr.StartDate && !hr.IsDeleted);
-            var allHallRentsThatTookPlaceInTimePeriodCount = allHallRentsThatTookPlaceInTimePeriod.Count();
-            
-            var allCanceledHallRentsCount = allHallRents.Where(hr => hr.DeleteDate >= startDate && hr.DeleteDate <= endDate && hr.IsDeleted).Count();
+            int durationAvgInMinutes = 0;
+            if (hallRents.Count > 0)
+                durationAvgInMinutes = (int)(hallRents.Sum(hr => (hr.EndDate - hr.StartDate).TotalMinutes) / hallRents.Count);
 
-            // Srednia długość rezerwacji sal
-            int minutes = 0;
-            if(allHallRentsThatTookPlaceInTimePeriodCount > 0)
-            {
-                var durationSumInMinutes = allHallRentsThatTookPlaceInTimePeriod.Select(hr => (hr.EndDate - hr.StartDate).TotalMinutes).Sum();
-                var durationAvgInMinutes = durationSumInMinutes / allHallRentsThatTookPlaceInTimePeriodCount;
-                int hours = (int)(durationAvgInMinutes / 60); // godziny
-                minutes = (int)durationAvgInMinutes;
-            }
+            var userReservationsDict = hallRents.GroupBy(hr => hr.UserId)
+                                                .OrderByDescending(g => g.Count())
+                                                .Take(MAX_ELEMENTS_IN_PLOT)
+                                                .ToDictionary(group => $"{group.First().User.Name} {group.First().User.Surname}", group => (double)group.Count());
 
-            //TimeSpan durationAvgTimeSpan = new TimeSpan(hours, minutes, 0);
+            var hallReservationsDict = hallRents.GroupBy(hr => hr.Hall.DefaultId)
+                                                .OrderByDescending(g => g.Count())
+                                                .Take(MAX_ELEMENTS_IN_PLOT)
+                                                .ToDictionary(group => $"{group.First().Hall.HallNr}", group => (double)group.Count());
 
-            // Total eventsIncome
-            var totalIncome = (double)Math.Round(allHallRentsThatTookPlaceInTimePeriod.
-                                Select(hr => hr.PaymentAmount).Sum(), 2);
-
-            // User res
-            var userReservationsDict = allHallRentsThatTookPlaceInTimePeriod.GroupBy(hr =>
-                                    hr.UserId).OrderByDescending(g => g.Count())
-                                    .Take(MAX_ELEMENTS_IN_PLOT)
-                                    .ToDictionary(group => $"{group.First().User.Name} {group.First().User.Surname}", group => (double)group.Count());
-
-            // Hall res
-            var hallReservationsDict = allHallRentsThatTookPlaceInTimePeriod
-                                    .GroupBy(hr => hr.Hall.DefaultId)
-                                    .OrderByDescending(g => g.Count())
-                                    .Take(MAX_ELEMENTS_IN_PLOT)
-                                    .ToDictionary(group => $"{group.First().Hall.HallNr}", group => (double)group.Count());
-
-            // HallType 
-            var hallTypeReservationsDict = allHallRentsThatTookPlaceInTimePeriod
-                                        .GroupBy(hr => hr.Hall.HallTypeId)
-                                        .OrderByDescending(g => g.Count())
-                                        .Take(MAX_ELEMENTS_IN_PLOT)
-                                        .ToDictionary(group => $"{group.First().Hall.Type.Name}", group => (double)group.Count());
-
-            // Hall additionalServices
-            var addtionalServicesReservationsDict = allHallRentsThatTookPlaceInTimePeriod.
-                                                    SelectMany(hr => hr.AdditionalServices.Select(service => new { hr, service }))
-                                                    .GroupBy(x => x.service)
+            var hallTypeReservationsDict = hallRents.GroupBy(hr => hr.Hall.HallTypeId)
                                                     .OrderByDescending(g => g.Count())
                                                     .Take(MAX_ELEMENTS_IN_PLOT)
-                                                    .ToDictionary(group => $"{group.Key.Name}", group => (double)group.Count());
+                                                    .ToDictionary(group => group.First().Hall.Type.Name, group => (double)group.Count());
+
+            var additionalServicesReservationsDict = hallRents.SelectMany(hr => hr.AdditionalServices)
+                                                              .GroupBy(service => service.Id)
+                                                              .OrderByDescending(g => g.Count())
+                                                              .Take(MAX_ELEMENTS_IN_PLOT)
+                                                              .ToDictionary(group => group.First().Name, group => (double)group.Count());
 
             return new HallRentStatistics
             {
-                AllAddedHallRentsCount = allAddedHallRentsCount,
-                AllHallRentsThatTookPlaceInTimePeriod = allHallRentsThatTookPlaceInTimePeriodCount,
-                AllCanceledHallRentsCount = allCanceledHallRentsCount,
-                DurationAvg = minutes,//durationAvgTimeSpan,
-                TotalHallRentsIncome = totalIncome,
+                AllAddedHallRentsCount = booked.Count,
+                AllHallRentsThatTookPlaceInTimePeriod = hallRents.Count,
+                AllCanceledHallRentsCount = await _unitOfWork.HallRents.CountCancelledInPeriodAsync(startDate, endDate),
+                DurationAvg = durationAvgInMinutes,
+                TotalHallRentsIncome = (double)Math.Round(hallRents.Sum(hr => hr.PaymentAmount), 2),
                 UserReservationsDict = userReservationsDict,
                 HallReservationsDict = hallReservationsDict,
                 HallTypeReservationsDict = hallTypeReservationsDict,
-                HallAddtionalServicesReservationsDict = addtionalServicesReservationsDict
+                HallAddtionalServicesReservationsDict = additionalServicesReservationsDict
             };
         }
     }

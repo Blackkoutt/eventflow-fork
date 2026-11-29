@@ -43,9 +43,21 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                        f.Name.ToLower() == name.ToLower());
         }
 
-        public Task<IReadOnlyList<Festival>> GetAllAsync()
+        public Task<IReadOnlyList<Festival>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return ToListAsync(WithDetails);
+            return ToListAsync(Table.AsNoTracking()
+                                    .Include(f => f.Events)
+                                    .Where(f => startDate < f.EndDate && endDate > f.StartDate && !f.IsDeleted));
+        }
+
+        public Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return Table.CountAsync(f => f.AddDate >= startDate && f.AddDate <= endDate && !f.IsDeleted);
+        }
+
+        public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return Table.CountAsync(f => f.DeleteDate >= startDate && f.DeleteDate <= endDate && f.IsDeleted);
         }
     }
 }

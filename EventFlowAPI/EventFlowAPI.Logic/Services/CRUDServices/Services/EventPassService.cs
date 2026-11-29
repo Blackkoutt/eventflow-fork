@@ -366,9 +366,15 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Error.None;
         }
 
-        private EventPass MapAsEntity(EventPassRequestDto requestDto) => requestDto.ToEntity();
+        private EventPass MapAsEntity(EventPassRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateEventPassRequestDto requestDto, EventPass oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateEventPassRequestDto requestDto, EventPass oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<EventPassResponseDto>> AddAsync(EventPassRequestDto? requestDto)
         {

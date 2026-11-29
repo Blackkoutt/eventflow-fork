@@ -3,41 +3,59 @@ using EventFlowAPI.DB.Entities;
 using EventFlowAPI.Logic.Extensions;
 using EventFlowAPI.Logic.Query.Abstract;
 using EventFlowAPI.Logic.Repositories.Interfaces;
-using EventFlowAPI.Data.SqlServer.Repositories.BaseRepositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventFlowAPI.Data.SqlServer.Repositories
 {
-    public sealed class UserRepository(APIContext context) : GenericRepository<User>(context), IUserRepository
+    public sealed class UserRepository(APIContext context) : IUserRepository
     {
-        public async Task<User?> FindByEmailAsync(string email)
+        public Task<User?> FindByEmailAsync(string email)
         {
             var lowerCaseEmail = email.ToLower();
-
-            return await _context.Users
-                        .FirstOrDefaultAsync(u => u.Email.ToLower() == lowerCaseEmail);
+            return context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == lowerCaseEmail);
         }
 
-        public async Task<User?> GetOneAsync(string id)
+        public Task<User?> GetByIdAsync(string id)
         {
-            return await _context.Users
-                        .Include(u => u.Reservations)
-                        .Include(u => u.EventPasses)
-                        .Include(u => u.HallRents)
-                        .FirstOrDefaultAsync(u => u.Id == id);
+            return context.Users
+                          .Include(u => u.Reservations)
+                          .Include(u => u.EventPasses)
+                          .Include(u => u.HallRents)
+                          .FirstOrDefaultAsync(u => u.Id == id);
         }
 
-        public async Task<IEnumerable<User>> GetAllAsync(QueryObject? query = null)
+        public async Task<IReadOnlyList<User>> GetPageAsync(QueryObject query)
         {
-            IQueryable<User> users = _context.Users;
+            return await context.Users.SortBy(query.SortBy, query.SortDirection)
+                                      .GetPage(query.PageNumber, query.PageSize)
+                                      .ToListAsync();
+        }
 
-            if (query != null)
-            {
-                users = users.SortBy(query.SortBy, query.SortDirection)
-                             .GetPage(query.PageNumber, query.PageSize);
-            }
+        public async Task AddAsync(User user)
+        {
+            await context.Users.AddAsync(user);
+        }
 
-            return await users.ToListAsync();
+        public void Update(User user)
+        {
+            context.Users.Update(user);
+        }
+
+        public Task<int> CountAsync()
+        {
+            return context.Users.CountAsync();
+        }
+
+        public Task<int> CountRegisteredInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return context.Users.CountAsync(u => u.RegisteredDate >= startDate && u.RegisteredDate <= endDate);
+        }
+
+        public async Task<double?> GetAverageAgeAsync()
+        {
+            var now = DateTime.Now;
+            var averageDays = await context.Users.AverageAsync(u => (double?)EF.Functions.DateDiffDay(u.DateOfBirth, now));
+            return averageDays / 365;
         }
     }
 }

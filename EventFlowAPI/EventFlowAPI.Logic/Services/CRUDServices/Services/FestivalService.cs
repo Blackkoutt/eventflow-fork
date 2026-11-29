@@ -663,9 +663,15 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return responseDto;
         }
 
-        private Festival MapAsEntity(FestivalRequestDto requestDto) => requestDto.ToEntity();
+        private Festival MapAsEntity(FestivalRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateFestivalRequestDto requestDto, Festival oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateFestivalRequestDto requestDto, Festival oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<FestivalResponseDto>> GetOneAsync(int id)
         {

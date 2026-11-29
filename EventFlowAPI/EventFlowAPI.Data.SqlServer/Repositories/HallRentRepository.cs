@@ -1,4 +1,4 @@
-using EventFlowAPI.Data.SqlServer.Context;
+﻿using EventFlowAPI.Data.SqlServer.Context;
 using EventFlowAPI.Data.SqlServer.Repositories.BaseRepositories;
 using EventFlowAPI.DB.Entities;
 using EventFlowAPI.Logic.Extensions;
@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventFlowAPI.Data.SqlServer.Repositories
 {
-    public sealed class HallRentRepository(APIContext context) : GenericRepository<HallRent>(context), IHallRentRepository
+    public sealed class HallRentRepository(APIContext context) : EntityRepository<HallRent>(context), IHallRentRepository
     {
         private IQueryable<HallRent> WithDetails => _context.HallRent
                                                         .Include(hr => hr.User)
@@ -19,20 +19,9 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                                         .AsSplitQuery();
 
         private IQueryable<HallRent> Active => WithDetails.Where(hr => !hr.IsDeleted && hr.EndDate > DateTime.Now);
-
-        public Task<HallRent?> GetByIdAsync(int id)
+        public override Task<HallRent?> GetByIdAsync(int id)
         {
             return WithDetails.FirstOrDefaultAsync(hr => hr.Id == id);
-        }
-
-        public override Task<HallRent?> GetOneAsync(int id)
-        {
-            return GetByIdAsync(id);
-        }
-
-        public override async Task<IEnumerable<HallRent>> GetAllAsync(Func<IQueryable<HallRent>, IQueryable<HallRent>>? query = null)
-        {
-            return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
         }
 
         public Task<IReadOnlyList<HallRent>> GetPageAsync(HallRentQuery query)
@@ -77,9 +66,23 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                                     endDate > hr.StartDate);
         }
 
-        private static async Task<IReadOnlyList<HallRent>> ToListAsync(IQueryable<HallRent> query)
+        public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
         {
-            return await query.ToListAsync();
+            var groups = await Table.Where(hr => hr.RentDate >= startDate && hr.RentDate <= endDate && !hr.IsDeleted)
+                                    .GroupBy(hr => hr.PaymentType)
+                                    .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(hr => hr.PaymentAmount) })
+                                    .ToListAsync();
+            return new PaymentSummary(groups.Sum(g => g.Total), groups.Sum(g => g.Count), groups.ToDictionary(g => g.Type, g => g.Count));
+        }
+
+        public Task<IReadOnlyList<HallRent>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return ToListAsync(WithDetails.AsNoTracking().Where(hr => startDate < hr.EndDate && endDate > hr.StartDate && !hr.IsDeleted));
+        }
+
+        public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return Table.CountAsync(hr => hr.DeleteDate >= startDate && hr.DeleteDate <= endDate && hr.IsDeleted);
         }
     }
 }

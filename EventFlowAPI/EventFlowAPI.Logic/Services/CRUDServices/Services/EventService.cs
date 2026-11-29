@@ -477,8 +477,10 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
         }
 
 
-        private Event MapAsEntity(EventRequestDto requestDto) =>
-            PrepareEntity(requestDto.ToEntity(), requestDto.LongDescription);
+        private Event MapAsEntity(EventRequestDto requestDto)
+        {
+            return PrepareEntity(requestDto.ToEntity(), requestDto.LongDescription);
+        }
 
         private Event PrepareEntity(Event eventEntity, string? longDescription)
         {

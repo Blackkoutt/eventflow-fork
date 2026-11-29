@@ -15,5 +15,11 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         Task<IReadOnlyList<Reservation>> GetActiveInHallsAsync(IEnumerable<int> hallIds);
         Task<IReadOnlyList<Reservation>> GetActiveForDefaultHallAsync(int? defaultHallId);
         Task<IReadOnlyList<Reservation>> GetActiveForEventPassAsync(int eventPassId);
+
+        Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate);
+        Task<IReadOnlyList<Reservation>> GetMadeInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountCancelledAsync();
+        Task<IReadOnlyDictionary<int, TicketIncome>> GetEventTicketIncomeAsync(IEnumerable<int> eventIds);
+        Task<IReadOnlyDictionary<int, TicketIncome>> GetFestivalTicketIncomeAsync(IEnumerable<int> festivalIds);
     }
 }

@@ -105,11 +105,20 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Result<bool>.Success(result);
         }
 
-        private TicketTypeResponseDto MapAsDto(TicketType entity) => entity.ToResponse();
+        private TicketTypeResponseDto MapAsDto(TicketType entity)
+        {
+            return entity.ToResponse();
+        }
 
-        private TicketType MapAsEntity(TicketTypeRequestDto requestDto) => requestDto.ToEntity();
+        private TicketType MapAsEntity(TicketTypeRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateTicketTypeRequestDto requestDto, TicketType oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateTicketTypeRequestDto requestDto, TicketType oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<TicketTypeResponseDto>> GetOneAsync(int id)
         {

@@ -12,6 +12,9 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         Task<IReadOnlyList<Event>> GetActiveInHallsAsync(IEnumerable<int> hallIds);
         Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
         Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedEventId = null);
-        Task<IReadOnlyList<Event>> GetAllAsync();
+
+        Task<IReadOnlyList<Event>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate);
     }
 }

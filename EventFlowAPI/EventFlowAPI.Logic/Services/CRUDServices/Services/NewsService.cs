@@ -155,9 +155,15 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return responseDto;
         }
 
-        private News MapAsEntity(NewsRequestDto requestDto) => requestDto.ToEntity();
+        private News MapAsEntity(NewsRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateNewsRequestDto requestDto, News oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateNewsRequestDto requestDto, News oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<NewsResponseDto>> GetOneAsync(int id)
         {

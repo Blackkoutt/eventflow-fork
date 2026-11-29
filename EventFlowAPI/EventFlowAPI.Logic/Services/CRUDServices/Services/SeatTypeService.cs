@@ -126,11 +126,20 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Result<bool>.Success(result);
         }
 
-        private SeatTypeResponseDto MapAsDto(SeatType entity) => entity.ToResponse();
+        private SeatTypeResponseDto MapAsDto(SeatType entity)
+        {
+            return entity.ToResponse();
+        }
 
-        private SeatType MapAsEntity(SeatTypeRequestDto requestDto) => requestDto.ToEntity();
+        private SeatType MapAsEntity(SeatTypeRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateSeatTypeRequestDto requestDto, SeatType oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateSeatTypeRequestDto requestDto, SeatType oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<SeatTypeResponseDto>> GetOneAsync(int id)
         {

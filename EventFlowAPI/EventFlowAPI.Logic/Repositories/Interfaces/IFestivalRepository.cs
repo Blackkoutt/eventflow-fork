@@ -9,6 +9,9 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         Task<IReadOnlyList<Festival>> GetPageAsync(FestivalQuery query);
         Task<IReadOnlyList<Festival>> GetActiveWithAnyEventAsync(IEnumerable<int> eventIds);
         Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
-        Task<IReadOnlyList<Festival>> GetAllAsync();
+
+        Task<IReadOnlyList<Festival>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate);
     }
 }

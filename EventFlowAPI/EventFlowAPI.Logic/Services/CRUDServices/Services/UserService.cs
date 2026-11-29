@@ -30,14 +30,14 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
         public async Task<Result<IEnumerable<UserResponseDto>>> GetAllAsync(UserQuery query)
         {
-            var records = await _unitOfWork.Users.GetAllAsync(query);
+            var records = await _unitOfWork.Users.GetPageAsync(query);
             var response = MapAsDto(records);
             return Result<IEnumerable<UserResponseDto>>.Success(response);
         }
 
         public async Task<Result<UserResponseDto>> GetOneAsync(string id)
         {
-            var record = await _unitOfWork.Users.GetOneAsync(id);
+            var record = await _unitOfWork.Users.GetByIdAsync(id);
             if (record == null)
                 return Result<UserResponseDto>.Failure(Error.NotFound);
 

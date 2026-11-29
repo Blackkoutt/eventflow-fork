@@ -1,9 +1,6 @@
 ﻿using EventFlowAPI.Data.SqlServer.Context;
-using EventFlowAPI.DB.Entities;
-using EventFlowAPI.Logic.Exceptions;
-using EventFlowAPI.Logic.Repositories.Interfaces;
-using EventFlowAPI.Logic.Repositories.Interfaces.BaseInterfaces;
 using EventFlowAPI.Data.SqlServer.Repositories;
+using EventFlowAPI.Logic.Repositories.Interfaces;
 using EventFlowAPI.Logic.UnitOfWork;
 
 namespace EventFlowAPI.Data.SqlServer
@@ -11,8 +8,7 @@ namespace EventFlowAPI.Data.SqlServer
     public class UnitOfWork : IDisposable, IUnitOfWork
     {
         private readonly APIContext _context;
-        private readonly Dictionary<Type, IRepository> _repositories;
-        public UnitOfWork(APIContext context) 
+        public UnitOfWork(APIContext context)
         {
             _context = context;
 
@@ -35,22 +31,11 @@ namespace EventFlowAPI.Data.SqlServer
             _news = new NewsRepository(_context);
             _partners = new PartnerRepository(_context);
             _faqs = new FAQRepository(_context);
-
-            _repositories = InitRepositoriesDictionary();
-        }
-        public IGenericRepository<TEntity> GetRepository<TEntity>()  where TEntity : class 
-        {
-            if (_repositories.TryGetValue(typeof(TEntity), out var repository))
-            {
-                return (IGenericRepository<TEntity>)repository;
-            }
-            throw new RepositoryNotExistException($"No existing repository for entity type {typeof(TEntity)}.");
         }
 
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();
-            //DbUpdateException
         }
 
         public void Dispose()
@@ -84,16 +69,6 @@ namespace EventFlowAPI.Data.SqlServer
         public IReservationRepository Reservations => _reservations;
         public IEventPassRepository EventPasses => _eventPasses;
         public IHallRentRepository HallRents => _hallRents;
-
-        private Dictionary<Type, IRepository> InitRepositoriesDictionary()
-        {
-            return new Dictionary<Type, IRepository>
-            {
-                { typeof(EventPass), _eventPasses },
-                { typeof(HallRent), _hallRents },
-                { typeof(Reservation), _reservations },
-            };
-        }
 
         private readonly IAdditionalServicesRepository _additionalServices;
         private readonly IEquipmentRepository _equipments;

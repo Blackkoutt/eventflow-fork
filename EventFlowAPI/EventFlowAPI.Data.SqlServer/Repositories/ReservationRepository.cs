@@ -1,4 +1,4 @@
-using EventFlowAPI.Data.SqlServer.Context;
+﻿using EventFlowAPI.Data.SqlServer.Context;
 using EventFlowAPI.Data.SqlServer.Repositories.BaseRepositories;
 using EventFlowAPI.DB.Entities;
 using EventFlowAPI.Logic.Extensions;
@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventFlowAPI.Data.SqlServer.Repositories
 {
-    public sealed class ReservationRepository(APIContext context) : GenericRepository<Reservation>(context), IReservationRepository
+    public sealed class ReservationRepository(APIContext context) : EntityRepository<Reservation>(context), IReservationRepository
     {
         private IQueryable<Reservation> WithDetails => _context.Reservation
                                                         .Include(r => r.User)
@@ -27,20 +27,9 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                                         .AsSplitQuery();
 
         private IQueryable<Reservation> Active => WithDetails.Where(r => !r.IsDeleted && r.EndDate > DateTime.Now);
-
-        public Task<Reservation?> GetByIdAsync(int id)
+        public override Task<Reservation?> GetByIdAsync(int id)
         {
             return WithDetails.FirstOrDefaultAsync(r => r.Id == id);
-        }
-
-        public override Task<Reservation?> GetOneAsync(int id)
-        {
-            return GetByIdAsync(id);
-        }
-
-        public override async Task<IEnumerable<Reservation>> GetAllAsync(Func<IQueryable<Reservation>, IQueryable<Reservation>>? query = null)
-        {
-            return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
         }
 
         public Task<IReadOnlyList<Reservation>> GetPageAsync(ReservationQuery query, string? userId = null)
@@ -96,9 +85,52 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
             return ToListAsync(Active.Where(r => r.EventPassId == eventPassId));
         }
 
-        private static async Task<IReadOnlyList<Reservation>> ToListAsync(IQueryable<Reservation> query)
+        public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
         {
-            return await query.ToListAsync();
+            var groups = await Table.Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate &&
+                                                !r.IsDeleted && r.EventPassId == null)
+                                    .GroupBy(r => r.PaymentType)
+                                    .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(r => r.PaymentAmount) })
+                                    .ToListAsync();
+            return new PaymentSummary(groups.Sum(g => g.Total), groups.Sum(g => g.Count), groups.ToDictionary(g => g.Type, g => g.Count));
         }
+
+        public Task<IReadOnlyList<Reservation>> GetMadeInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return ToListAsync(Table.AsNoTracking()
+                                    .Include(r => r.Ticket)
+                                        .ThenInclude(t => t.TicketType)
+                                    .Include(r => r.Seats)
+                                        .ThenInclude(s => s.SeatType)
+                                    .AsSplitQuery()
+                                    .Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate && !r.IsDeleted));
+        }
+
+        public Task<int> CountCancelledAsync()
+        {
+            return Table.CountAsync(r => r.IsDeleted);
+        }
+
+        public async Task<IReadOnlyDictionary<int, TicketIncome>> GetEventTicketIncomeAsync(IEnumerable<int> eventIds)
+        {
+            var idList = eventIds.Distinct().ToList();
+            var rows = await Paid.Where(r => r.Ticket.FestivalId == null && idList.Contains(r.Ticket.EventId))
+                                 .GroupBy(r => r.Ticket.EventId)
+                                 .Select(g => new { Id = g.Key, Count = g.Count(), Total = g.Sum(r => r.PaymentAmount) })
+                                 .ToListAsync();
+            return rows.ToDictionary(r => r.Id, r => new TicketIncome(r.Count, r.Total));
+        }
+
+        public async Task<IReadOnlyDictionary<int, TicketIncome>> GetFestivalTicketIncomeAsync(IEnumerable<int> festivalIds)
+        {
+            var idList = festivalIds.Distinct().Select(id => (int?)id).ToList();
+            var rows = await Paid.Where(r => r.Ticket.FestivalId != null && idList.Contains(r.Ticket.FestivalId))
+                                 .GroupBy(r => r.Ticket.FestivalId!.Value)
+                                 .Select(g => new { Id = g.Key, Count = g.Count(), Total = g.Sum(r => r.PaymentAmount) })
+                                 .ToListAsync();
+            return rows.ToDictionary(r => r.Id, r => new TicketIncome(r.Count, r.Total));
+        }
+
+        private IQueryable<Reservation> Paid => Table.Where(r => !r.IsDeleted && r.EventPassId == null && !r.Ticket.IsDeleted);
     }
 }
