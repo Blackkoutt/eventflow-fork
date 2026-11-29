@@ -66,7 +66,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             if(entity.Name == "Miejsce zwykłe")
                 return Result<object>.Failure(SeatTypeError.CannotDeleteDefaultSeat);
 
-            // A type used by seats stays in the database (soft delete), so halls and old tickets keep it
             if (await _repository.IsUsedAsync(entity.Id))
             {
                 entity.IsDeleted = true;
