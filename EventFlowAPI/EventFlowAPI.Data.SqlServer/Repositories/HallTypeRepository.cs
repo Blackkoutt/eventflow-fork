@@ -12,7 +12,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         private IQueryable<HallType> WithEquipment()
         {
-            return Table().Include(ht => ht.Equipments);
+            return Table.Include(ht => ht.Equipments);
         }
 
         public override Task<HallType?> GetByIdAsync(int id)
@@ -30,7 +30,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
         {
-            return Table().AnyAsync(ht => ht.Id != excludedId && !ht.IsDeleted && ht.Name.ToLower() == name.ToLower());
+            return Table.AnyAsync(ht => ht.Id != excludedId && !ht.IsDeleted && ht.Name.ToLower() == name.ToLower());
         }
 
         public Task<bool> IsUsedAsync(int id)

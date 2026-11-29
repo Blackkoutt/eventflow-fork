@@ -12,11 +12,11 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         private IQueryable<Event> WithDetails()
         {
-            return Table().Include(e => e.Hall)
-                          .Include(e => e.Category)
-                          .Include(e => e.Festivals)
-                          .Include(e => e.Tickets)
-                              .ThenInclude(t => t.TicketType);
+            return Table.Include(e => e.Hall)
+                        .Include(e => e.Category)
+                        .Include(e => e.Festivals)
+                        .Include(e => e.Tickets)
+                            .ThenInclude(t => t.TicketType);
         }
 
         private IQueryable<Event> Active()
@@ -54,36 +54,36 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
         {
-            return Table().AnyAsync(e => e.Id != excludedId && !e.IsDeleted && e.EndDate >= DateTime.Now &&
-                                       e.Name.ToLower() == name.ToLower());
+            return Table.AnyAsync(e => e.Id != excludedId && !e.IsDeleted && e.EndDate >= DateTime.Now &&
+                                     e.Name.ToLower() == name.ToLower());
         }
 
         public Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedEventId = null)
         {
-            return Table().AnyAsync(e => e.Id != excludedEventId &&
-                                       !e.IsDeleted &&
-                                       e.EndDate >= DateTime.Now &&
-                                       e.Hall.DefaultId == defaultHallId &&
-                                       startDate < e.EndDate &&
-                                       endDate > e.StartDate);
+            return Table.AnyAsync(e => e.Id != excludedEventId &&
+                                     !e.IsDeleted &&
+                                     e.EndDate >= DateTime.Now &&
+                                     e.Hall.DefaultId == defaultHallId &&
+                                     startDate < e.EndDate &&
+                                     endDate > e.StartDate);
         }
 
         public Task<IReadOnlyList<Event>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return ToListAsync(Table().AsNoTracking()
-                                      .Include(e => e.Hall)
-                                      .Include(e => e.Category)
-                                      .Where(e => startDate < e.EndDate && endDate > e.StartDate && !e.IsDeleted));
+            return ToListAsync(Table.AsNoTracking()
+                                    .Include(e => e.Hall)
+                                    .Include(e => e.Category)
+                                    .Where(e => startDate < e.EndDate && endDate > e.StartDate && !e.IsDeleted));
         }
 
         public Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return Table().CountAsync(e => e.AddDate >= startDate && e.AddDate <= endDate && !e.IsDeleted);
+            return Table.CountAsync(e => e.AddDate >= startDate && e.AddDate <= endDate && !e.IsDeleted);
         }
 
         public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return Table().CountAsync(e => e.DeleteDate >= startDate && e.DeleteDate <= endDate && e.IsDeleted);
+            return Table.CountAsync(e => e.DeleteDate >= startDate && e.DeleteDate <= endDate && e.IsDeleted);
         }
     }
 }

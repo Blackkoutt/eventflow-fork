@@ -12,15 +12,15 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         public Task<IReadOnlyList<EventCategory>> GetPageAsync(EventCategoryQuery query)
         {
-            return ToListAsync(Table().Where(ec => !ec.IsDeleted)
-                                      .ByName(query)
-                                      .SortBy(query.SortBy, query.SortDirection)
-                                      .GetPage(query.PageNumber, query.PageSize));
+            return ToListAsync(Table.Where(ec => !ec.IsDeleted)
+                                    .ByName(query)
+                                    .SortBy(query.SortBy, query.SortDirection)
+                                    .GetPage(query.PageNumber, query.PageSize));
         }
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
         {
-            return Table().AnyAsync(ec => ec.Id != excludedId && !ec.IsDeleted && ec.Name.ToLower() == name.ToLower());
+            return Table.AnyAsync(ec => ec.Id != excludedId && !ec.IsDeleted && ec.Name.ToLower() == name.ToLower());
         }
 
         public Task<bool> IsUsedAsync(int id)

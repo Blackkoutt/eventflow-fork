@@ -12,12 +12,12 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         private IQueryable<Hall> WithDetails()
         {
-            return Table().Include(h => h.Type)
-                          .ThenInclude(t => t.Equipments)
-                      .Include(h => h.Seats)
-                          .ThenInclude(s => s.SeatType)
-                      .Include(h => h.Seats)
-                          .ThenInclude(s => s.Reservations);
+            return Table.Include(h => h.Type)
+                        .ThenInclude(t => t.Equipments)
+                    .Include(h => h.Seats)
+                        .ThenInclude(s => s.SeatType)
+                    .Include(h => h.Seats)
+                        .ThenInclude(s => s.Reservations);
         }
 
         public override Task<Hall?> GetByIdAsync(int id)
@@ -34,12 +34,12 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<bool> VisibleHallNrExistsAsync(int hallNr, int? excludedId = null)
         {
-            return Table().AnyAsync(h => h.Id != excludedId && h.IsVisible && h.HallNr == hallNr);
+            return Table.AnyAsync(h => h.Id != excludedId && h.IsVisible && h.HallNr == hallNr);
         }
 
         public async Task<int?> GetDefaultIdAsync(int hallId)
         {
-            var hall = await Table().Where(h => h.Id == hallId)
+            var hall = await Table.Where(h => h.Id == hallId)
                                   .Select(h => new { h.DefaultId })
                                   .FirstOrDefaultAsync();
             return hall?.DefaultId;
@@ -68,7 +68,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
             source.IsCopy = true;
             source.IsVisible = false;
 
-            await Table().AddAsync(source);
+            await Table.AddAsync(source);
             return source;
         }
 

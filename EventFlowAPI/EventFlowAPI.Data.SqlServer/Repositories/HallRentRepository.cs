@@ -75,7 +75,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
         {
-            var groups = await Table().Where(hr => hr.RentDate >= startDate && hr.RentDate <= endDate && !hr.IsDeleted)
+            var groups = await Table.Where(hr => hr.RentDate >= startDate && hr.RentDate <= endDate && !hr.IsDeleted)
                                     .GroupBy(hr => hr.PaymentType)
                                     .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(hr => hr.PaymentAmount) })
                                     .ToListAsync();
@@ -89,7 +89,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return Table().CountAsync(hr => hr.DeleteDate >= startDate && hr.DeleteDate <= endDate && hr.IsDeleted);
+            return Table.CountAsync(hr => hr.DeleteDate >= startDate && hr.DeleteDate <= endDate && hr.IsDeleted);
         }
     }
 }

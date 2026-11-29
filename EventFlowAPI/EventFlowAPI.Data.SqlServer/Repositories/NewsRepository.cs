@@ -12,13 +12,13 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         public Task<IReadOnlyList<News>> GetPageAsync(NewsQuery query)
         {
-            return ToListAsync(Table().SortBy(query.SortBy, query.SortDirection)
-                                      .GetPage(query.PageNumber, query.PageSize));
+            return ToListAsync(Table.SortBy(query.SortBy, query.SortDirection)
+                                    .GetPage(query.PageNumber, query.PageSize));
         }
 
         public Task<bool> TitleExistsAsync(string title, int? excludedId = null)
         {
-            return Table().AnyAsync(n => n.Id != excludedId && n.Title.ToLower() == title.ToLower());
+            return Table.AnyAsync(n => n.Id != excludedId && n.Title.ToLower() == title.ToLower());
         }
     }
 }

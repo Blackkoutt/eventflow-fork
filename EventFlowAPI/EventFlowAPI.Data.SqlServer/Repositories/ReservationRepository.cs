@@ -94,28 +94,28 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
         {
-            var groups = await Table().Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate &&
-                                                !r.IsDeleted && r.EventPassId == null)
-                                    .GroupBy(r => r.PaymentType)
-                                    .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(r => r.PaymentAmount) })
-                                    .ToListAsync();
+            var groups = await Table.Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate &&
+                                              !r.IsDeleted && r.EventPassId == null)
+                                  .GroupBy(r => r.PaymentType)
+                                  .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(r => r.PaymentAmount) })
+                                  .ToListAsync();
             return new PaymentSummary(groups.Sum(g => g.Total), groups.Sum(g => g.Count), groups.ToDictionary(g => g.Type, g => g.Count));
         }
 
         public Task<IReadOnlyList<Reservation>> GetMadeInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return ToListAsync(Table().AsNoTracking()
-                                      .Include(r => r.Ticket)
-                                          .ThenInclude(t => t.TicketType)
-                                      .Include(r => r.Seats)
-                                          .ThenInclude(s => s.SeatType)
-                                      .AsSplitQuery()
-                                      .Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate && !r.IsDeleted));
+            return ToListAsync(Table.AsNoTracking()
+                                    .Include(r => r.Ticket)
+                                        .ThenInclude(t => t.TicketType)
+                                    .Include(r => r.Seats)
+                                        .ThenInclude(s => s.SeatType)
+                                    .AsSplitQuery()
+                                    .Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate && !r.IsDeleted));
         }
 
         public Task<int> CountCancelledAsync()
         {
-            return Table().CountAsync(r => r.IsDeleted);
+            return Table.CountAsync(r => r.IsDeleted);
         }
 
         public async Task<IReadOnlyDictionary<int, TicketIncome>> GetEventTicketIncomeAsync(IEnumerable<int> eventIds)
@@ -140,7 +140,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         private IQueryable<Reservation> Paid()
         {
-            return Table().Where(r => !r.IsDeleted && r.EventPassId == null && !r.Ticket.IsDeleted);
+            return Table.Where(r => !r.IsDeleted && r.EventPassId == null && !r.Ticket.IsDeleted);
         }
     }
 }

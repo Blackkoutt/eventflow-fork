@@ -12,14 +12,14 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         private IQueryable<Festival> WithDetails()
         {
-            return Table().Include(f => f.Events.OrderBy(e => e.Id))
-                          .ThenInclude(e => e.Category)
-                      .Include(f => f.Events.OrderBy(e => e.Id))
-                          .ThenInclude(e => e.Hall)
-                      .Include(f => f.Partners)
-                      .Include(f => f.Tickets)
-                          .ThenInclude(t => t.TicketType)
-                      .AsSplitQuery();
+            return Table.Include(f => f.Events.OrderBy(e => e.Id))
+                        .ThenInclude(e => e.Category)
+                    .Include(f => f.Events.OrderBy(e => e.Id))
+                        .ThenInclude(e => e.Hall)
+                    .Include(f => f.Partners)
+                    .Include(f => f.Tickets)
+                        .ThenInclude(t => t.TicketType)
+                    .AsSplitQuery();
         }
 
         public override Task<Festival?> GetByIdAsync(int id)
@@ -42,25 +42,25 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
         {
-            return Table().AnyAsync(f => f.Id != excludedId && !f.IsDeleted && f.EndDate >= DateTime.Now &&
-                                       f.Name.ToLower() == name.ToLower());
+            return Table.AnyAsync(f => f.Id != excludedId && !f.IsDeleted && f.EndDate >= DateTime.Now &&
+                                     f.Name.ToLower() == name.ToLower());
         }
 
         public Task<IReadOnlyList<Festival>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return ToListAsync(Table().AsNoTracking()
-                                      .Include(f => f.Events)
-                                      .Where(f => startDate < f.EndDate && endDate > f.StartDate && !f.IsDeleted));
+            return ToListAsync(Table.AsNoTracking()
+                                    .Include(f => f.Events)
+                                    .Where(f => startDate < f.EndDate && endDate > f.StartDate && !f.IsDeleted));
         }
 
         public Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return Table().CountAsync(f => f.AddDate >= startDate && f.AddDate <= endDate && !f.IsDeleted);
+            return Table.CountAsync(f => f.AddDate >= startDate && f.AddDate <= endDate && !f.IsDeleted);
         }
 
         public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return Table().CountAsync(f => f.DeleteDate >= startDate && f.DeleteDate <= endDate && f.IsDeleted);
+            return Table.CountAsync(f => f.DeleteDate >= startDate && f.DeleteDate <= endDate && f.IsDeleted);
         }
     }
 }

@@ -12,27 +12,27 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         public Task<IReadOnlyList<SeatType>> GetPageAsync(SeatTypeQuery query)
         {
-            return ToListAsync(Table().Where(st => !st.IsDeleted)
-                                      .ByName(query)
-                                      .SortBy(query.SortBy, query.SortDirection)
-                                      .GetPage(query.PageNumber, query.PageSize));
+            return ToListAsync(Table.Where(st => !st.IsDeleted)
+                                    .ByName(query)
+                                    .SortBy(query.SortBy, query.SortDirection)
+                                    .GetPage(query.PageNumber, query.PageSize));
         }
 
         public Task<IReadOnlyList<SeatType>> GetAllAsync()
         {
-            return ToListAsync(Table());
+            return ToListAsync(Table);
         }
 
         public Task<IReadOnlyList<SeatType>> GetByIdsAsync(IEnumerable<int> ids)
         {
             var idList = ids.Distinct().ToList();
-            return ToListAsync(Table().Where(st => idList.Contains(st.Id)));
+            return ToListAsync(Table.Where(st => idList.Contains(st.Id)));
         }
 
         public Task<bool> ActiveNameOrColorExistsAsync(string name, string seatColor, int? excludedId = null)
         {
-            return Table().AnyAsync(st => st.Id != excludedId && !st.IsDeleted &&
-                                        (st.Name.ToLower() == name.ToLower() || st.SeatColor == seatColor));
+            return Table.AnyAsync(st => st.Id != excludedId && !st.IsDeleted &&
+                                      (st.Name.ToLower() == name.ToLower() || st.SeatColor == seatColor));
         }
 
         public Task<bool> IsUsedAsync(int id)

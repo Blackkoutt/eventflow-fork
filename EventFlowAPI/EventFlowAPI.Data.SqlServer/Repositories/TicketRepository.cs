@@ -10,14 +10,14 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         private IQueryable<Ticket> WithDetails()
         {
-            return Table().Include(t => t.TicketType)
-                          .Include(t => t.Event)
-                              .ThenInclude(e => e.Category)
-                          .Include(t => t.Event)
-                              .ThenInclude(e => e.Hall)
-                          .Include(t => t.Festival)
-                              .ThenInclude(f => f != null ? f.Events : null)
-                          .AsSplitQuery();
+            return Table.Include(t => t.TicketType)
+                        .Include(t => t.Event)
+                            .ThenInclude(e => e.Category)
+                        .Include(t => t.Event)
+                            .ThenInclude(e => e.Hall)
+                        .Include(t => t.Festival)
+                            .ThenInclude(f => f != null ? f.Events : null)
+                        .AsSplitQuery();
         }
 
         public override Task<Ticket?> GetByIdAsync(int id)

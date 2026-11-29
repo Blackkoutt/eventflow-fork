@@ -13,7 +13,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     {
         public Task<IReadOnlyList<Partner>> GetPageAsync(PartnerQuery query)
         {
-            var partners = Table().Where(p => !p.IsDeleted);
+            var partners = Table.Where(p => !p.IsDeleted);
             if (query.Kind != null)
             {
                 partners = partners.Where(p => p.Kind == query.Kind);
@@ -25,18 +25,18 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<IReadOnlyList<Partner>> GetByKindAsync(PartnerKind kind)
         {
-            return ToListAsync(Table().Where(p => p.Kind == kind));
+            return ToListAsync(Table.Where(p => p.Kind == kind));
         }
 
         public Task<IReadOnlyList<Partner>> GetActiveByIdsAsync(PartnerKind kind, IEnumerable<int> ids)
         {
             var idList = ids.Distinct().ToList();
-            return ToListAsync(Table().Where(p => !p.IsDeleted && p.Kind == kind && idList.Contains(p.Id)));
+            return ToListAsync(Table.Where(p => !p.IsDeleted && p.Kind == kind && idList.Contains(p.Id)));
         }
 
         public Task<bool> ActiveNameExistsAsync(PartnerKind? kind, string name, int? excludedId = null)
         {
-            return Table().AnyAsync(p => p.Id != excludedId && p.Kind == kind && !p.IsDeleted && p.Name.ToLower() == name.ToLower());
+            return Table.AnyAsync(p => p.Id != excludedId && p.Kind == kind && !p.IsDeleted && p.Name.ToLower() == name.ToLower());
         }
 
         public Task<bool> IsUsedAsync(int id)
@@ -47,7 +47,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         public async Task<IReadOnlyList<(string Name, int FestivalCount)>> CountFestivalsAsync(PartnerKind kind, IEnumerable<int> festivalIds)
         {
             var idList = festivalIds.Distinct().ToList();
-            var counts = await Table().Where(p => p.Kind == kind)
+            var counts = await Table.Where(p => p.Kind == kind)
                                     .Select(p => new { p.Name, FestivalCount = p.Festivals.Count(f => idList.Contains(f.Id)) })
                                     .Where(p => p.FestivalCount > 0)
                                     .ToListAsync();
