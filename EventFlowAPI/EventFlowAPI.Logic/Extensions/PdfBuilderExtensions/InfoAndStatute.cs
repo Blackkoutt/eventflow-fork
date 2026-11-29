@@ -26,6 +26,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
                 }   
             });
         }
+
         public static void AddInfoAndStatute(this IContainer container, InfoAndStatuteOptions options, Reservation? reservation = null)
         {
             container

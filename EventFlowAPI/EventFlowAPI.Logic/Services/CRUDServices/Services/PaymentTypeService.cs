@@ -1,13 +1,14 @@
 ﻿using EventFlowAPI.DB.Entities;
 using EventFlowAPI.Logic.DTO.ResponseDto;
+using EventFlowAPI.Logic.Enums;
 using EventFlowAPI.Logic.Errors;
-using EventFlowAPI.Logic.Extensions;
 using EventFlowAPI.Logic.Helpers;
 using EventFlowAPI.Logic.Mapper;
 using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.ResultObject;
 using EventFlowAPI.Logic.Services.CRUDServices.Interfaces;
 using EventFlowAPI.Logic.Services.OtherServices.Interfaces;
+using System.Reflection;
 
 namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 {
@@ -17,12 +18,24 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
         public async Task<Result<IEnumerable<PaymentTypeResponseDto>>> GetAllAsync(PaymentTypeQuery query)
         {
-            var records = PaymentTypeCatalogue.All.AsQueryable()
-                                          .ByName(query)
-                                          .SortBy(query.SortBy, query.SortDirection)
-                                          .GetPage(query.PageNumber, query.PageSize)
-                                          .ToList();
-            var response = records.Select(MapAsDto);
+            IEnumerable<PaymentTypeInfo> records = PaymentTypeCatalogue.All;
+
+            if (!string.IsNullOrEmpty(query.Name))
+                records = records.Where(p => p.Name.Contains(query.Name, StringComparison.OrdinalIgnoreCase));
+
+            var sortProperty = string.IsNullOrEmpty(query.SortBy) ? null :
+                typeof(PaymentTypeInfo).GetProperty(query.SortBy, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            if (sortProperty != null)
+            {
+                records = query.SortDirection == SortDirection.DESC
+                    ? records.OrderByDescending(p => sortProperty.GetValue(p))
+                    : records.OrderBy(p => sortProperty.GetValue(p));
+            }
+
+            if (query.PageNumber != null && query.PageSize != null)
+                records = records.Skip((int)((query.PageNumber - 1) * query.PageSize)).Take((int)query.PageSize);
+
+            var response = records.Select(MapAsDto).ToList();
             return await Task.FromResult(Result<IEnumerable<PaymentTypeResponseDto>>.Success(response));
         }
 

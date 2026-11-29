@@ -11,6 +11,7 @@ namespace EventFlowAPI.Logic.Response.Abstract
                 { "errors", new[] { message } }
             };
         }
+
         protected HttpResponse(Dictionary<string, string> errors)
         {
             Details = new Dictionary<string, object>
@@ -18,6 +19,7 @@ namespace EventFlowAPI.Logic.Response.Abstract
                 { "errors", errors }
             };
         }
+
         public HttpStatusCode? Code { get; set; }
         public string? Title { get; set; }
         public string? Type { get; set; }

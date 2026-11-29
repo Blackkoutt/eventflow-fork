@@ -12,11 +12,13 @@ namespace EventFlowAPI.Logic.ResultObject
             IsSuccessful = true;
             Error = Error.None;
         }
+
         private Result()
         {
             IsSuccessful = true;
             Error = Error.None;
         }
+
         private Result(Error error)
         {
             if(error == Error.None)

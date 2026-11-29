@@ -23,10 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Resource Include="Assets\Fonts\OpenSans-CondLight.ttf" />
     <Resource Include="Assets\Pictures\EventFlowLogo_Big.png" />
     <Resource Include="Assets\Pictures\EventFlowLogo_Small.png" />

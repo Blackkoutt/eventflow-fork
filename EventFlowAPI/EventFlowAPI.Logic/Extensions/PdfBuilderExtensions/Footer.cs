@@ -23,6 +23,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
                 x.CurrentPageNumber();
             });
         }
+
         public static void AddFooterLogoAndPageNumber(this IContainer container, byte[] logo, FooterOptions options)
         {
             container

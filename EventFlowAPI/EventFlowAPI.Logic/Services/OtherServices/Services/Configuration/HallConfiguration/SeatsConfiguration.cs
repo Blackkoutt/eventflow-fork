@@ -89,6 +89,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.HallC
             seatX -= colNrPadding;
             seatY += colNumberTopFromSeat;
         }
+
         public void SetCursorToPrintNextSeatCol() => seatX += seatWidth + seatPaddingRight;
         public void SetCursorToPrintNextSeatsRow() => seatY += seatHeight + rowPadding;
 
@@ -111,6 +112,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.HallC
                 Rectangle = new RectangleF(new PointF(seatX, seatY), new SizeF(seatWidth, seatHeight))
             };
         }
+
         public FillRectanglePrintingOptions NonActiveSeatRectanglePrintingOptions => new FillRectanglePrintingOptions
         {
             Color = NonActiveSeatColor,

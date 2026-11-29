@@ -1,7 +1,7 @@
 ﻿using EventFlowAPI.Data.SqlServer.Context;
 using EventFlowAPI.Data.SqlServer.Repositories.BaseRepositories;
 using EventFlowAPI.DB.Entities;
-using EventFlowAPI.Logic.Extensions;
+using EventFlowAPI.Data.SqlServer.Queries;
 using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;

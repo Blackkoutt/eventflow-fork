@@ -39,6 +39,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
                 }
             });
         }
+
         public static void AddPicture(this IContainer column, byte[] bitmap, PictureOptions options)
         {
             column

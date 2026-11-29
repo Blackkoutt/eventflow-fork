@@ -190,6 +190,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
                     .DistinctBy(t => t.TicketType)
                     .ToList();
         }
+
         public async Task<byte[]> CreateTicketPdf(Reservation reservation, List<byte[]> tickets)
         { 
             var seatTypes = (await _unitOfWork.SeatTypes.GetAllAsync()).ToList();

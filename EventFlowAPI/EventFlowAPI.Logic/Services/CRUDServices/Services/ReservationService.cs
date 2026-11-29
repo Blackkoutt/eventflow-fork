@@ -298,6 +298,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
             return Error.None;
         }
+
         private void SoftDeleteReservation(Reservation reservation)
         {
             reservation.IsDeleted = true;
@@ -523,6 +524,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
         {
             return await _repository.GetActiveForEventAsync(eventId);
         }
+
         public async Task<IEnumerable<Reservation>> GetActiveReservationsForFestival(int festivalId)
         {
             return await _repository.GetActiveForFestivalAsync(festivalId);

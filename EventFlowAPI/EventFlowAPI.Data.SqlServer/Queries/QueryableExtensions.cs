@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace EventFlowAPI.Logic.Extensions
+namespace EventFlowAPI.Data.SqlServer.Queries
 {
-    public static class QueryableExtensions
+    internal static class QueryableExtensions
     {
         public static IQueryable<TEntity> GetPage<TEntity>(this IQueryable<TEntity> query, int? pageNumber, int? pageSize)
         {
@@ -21,6 +21,7 @@ namespace EventFlowAPI.Logic.Extensions
             }
             return query;
         }
+
         public static IQueryable<TEntity> SortBy<TEntity>(this IQueryable<TEntity> query, string? sortBy, SortDirection sortDirection) where TEntity : class
         {
             if (!string.IsNullOrEmpty(sortBy))
@@ -59,6 +60,7 @@ namespace EventFlowAPI.Logic.Extensions
             }
             return query;
         }
+
         public static IQueryable<TEntity> ByName<TEntity>(this IQueryable<TEntity> queryable, INameableQuery query)
         {
             if (!string.IsNullOrEmpty(query.Name)) queryable = queryable.Where(e => ((INameableEntity)e!).Name.ToLower().Contains(query.Name.ToLower()));
@@ -107,6 +109,7 @@ namespace EventFlowAPI.Logic.Extensions
             queryable = queryable.SortBy(query.SortBy, query.SortDirection);
             return queryable;
         }
+
         public static IQueryable<Festival> ByQuery(this IQueryable<Festival> queryable, FestivalQuery query)
         {
             queryable = queryable.ByStatus(query.Status);

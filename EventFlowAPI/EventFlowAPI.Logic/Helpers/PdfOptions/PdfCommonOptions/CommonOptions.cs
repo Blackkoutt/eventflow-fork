@@ -33,6 +33,7 @@ namespace EventFlowAPI.Logic.Helpers.PdfOptions.PdfCommonOptions
                 Unit = Unit.Point
             };
         }  
+
         public LineOptions BottomLine { get; private set; }
         public LineOptions TopLine { get; private set; }
         public LineOptions LeftLine { get; private set; }

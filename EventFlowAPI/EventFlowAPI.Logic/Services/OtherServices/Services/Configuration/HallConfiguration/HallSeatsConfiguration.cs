@@ -128,6 +128,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.HallC
                             hallWidth,
                             hallLength);
         }
+
         public PrintingOptions? GetStageTextPrintingOptions(float? stageWidth, float? stageLength)
         {
             return _stageConfiguration.GetStageTextPrintingOptions(ref startPointY, stageWidth, stageLength);
@@ -143,6 +144,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.HallC
                 new SizeF(paintingAreaWidth, paintingAreaHeight),
                 maxColumns);
         }
+
         public void SetSeatCursorXDefault() => _seatsConfiguration.SetSeatCursorXDefault();
         public void SetSeatCursorToPrintRowNumber() => _seatsConfiguration.SetSeatCursorToPrintRowNumber();
         public PrintingOptions RowColNumberPrintingOptions => _seatsConfiguration.RowColNumberPrintingOptions;
@@ -161,11 +163,13 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.HallC
             var seatY = _seatsConfiguration.SeatY;
             return _legendConfiguration.GetLegendHeaderPrintingOptions(startPointX, seatY);
         }
+
         public FillRectanglePrintingOptions GetNonActiveSeatColorBlockPrintingOptions()
         {
             var nonActiveSeatColor = _seatsConfiguration.NonActiveSeatColor;
             return _legendConfiguration.GetNonActiveSeatColorBlockPrintingOptions(nonActiveSeatColor);
         }
+
         public FillRectanglePrintingOptions GetActiveSeatColorBlockPrintingOptions(SeatType seatType) => _legendConfiguration.GetActiveSeatColorBlockPrintingOptions(seatType);
         public PrintingOptions GetLegendItemDescription() => _legendConfiguration.GetLegendItemDescription();
 
