@@ -21,28 +21,44 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         private IQueryable<HallRent> Active => WithDetails.Where(hr => !hr.IsDeleted && hr.EndDate > DateTime.Now);
 
-        public Task<HallRent?> GetByIdAsync(int id) => WithDetails.FirstOrDefaultAsync(hr => hr.Id == id);
-        public override Task<HallRent?> GetOneAsync(int id) => GetByIdAsync(id);
+        public Task<HallRent?> GetByIdAsync(int id)
+        {
+            return WithDetails.FirstOrDefaultAsync(hr => hr.Id == id);
+        }
+        public override Task<HallRent?> GetOneAsync(int id)
+        {
+            return GetByIdAsync(id);
+        }
         public override async Task<IEnumerable<HallRent>> GetAllAsync(Func<IQueryable<HallRent>, IQueryable<HallRent>>? query = null)
-            => await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
+        {
+            return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
+        }
 
         public Task<IReadOnlyList<HallRent>> GetPageAsync(HallRentQuery query)
-            => ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+        }
 
         public Task<IReadOnlyList<HallRent>> GetUserPageAsync(HallRentQuery query, string userId)
-            => ToListAsync(WithDetails.ByStatus(query.Status)
-                                      .Where(hr => hr.UserId == userId)
-                                      .SortBy(query.SortBy, query.SortDirection)
-                                      .GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(WithDetails.ByStatus(query.Status)
+                                          .Where(hr => hr.UserId == userId)
+                                          .SortBy(query.SortBy, query.SortDirection)
+                                          .GetPage(query.PageNumber, query.PageSize));
+        }
 
         public Task<int> CountActiveForUserStartingThisMonthAsync(string userId)
-            => _context.HallRent.CountAsync(hr => hr.UserId == userId &&
-                                                  !hr.IsDeleted &&
-                                                  hr.EndDate > DateTime.Now &&
-                                                  hr.StartDate.Month == DateTime.Now.Month);
+        {
+            return _context.HallRent.CountAsync(hr => hr.UserId == userId &&
+                                                      !hr.IsDeleted &&
+                                                      hr.EndDate > DateTime.Now &&
+                                                      hr.StartDate.Month == DateTime.Now.Month);
+        }
 
         public Task<IReadOnlyList<HallRent>> GetActiveForDefaultHallAsync(int? defaultHallId)
-            => ToListAsync(Active.Where(hr => hr.Hall.DefaultId == defaultHallId));
+        {
+            return ToListAsync(Active.Where(hr => hr.Hall.DefaultId == defaultHallId));
+        }
 
         public Task<IReadOnlyList<HallRent>> GetStartingAfterInHallsAsync(IEnumerable<int> hallIds, DateTime after)
         {
@@ -51,13 +67,18 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedHallRentId = null)
-            => _context.HallRent.AnyAsync(hr => hr.Id != excludedHallRentId &&
-                                                !hr.IsDeleted &&
-                                                hr.EndDate >= DateTime.Now &&
-                                                hr.Hall.DefaultId == defaultHallId &&
-                                                startDate < hr.EndDate &&
-                                                endDate > hr.StartDate);
+        {
+            return _context.HallRent.AnyAsync(hr => hr.Id != excludedHallRentId &&
+                                                    !hr.IsDeleted &&
+                                                    hr.EndDate >= DateTime.Now &&
+                                                    hr.Hall.DefaultId == defaultHallId &&
+                                                    startDate < hr.EndDate &&
+                                                    endDate > hr.StartDate);
+        }
 
-        private static async Task<IReadOnlyList<HallRent>> ToListAsync(IQueryable<HallRent> query) => await query.ToListAsync();
+        private static async Task<IReadOnlyList<HallRent>> ToListAsync(IQueryable<HallRent> query)
+        {
+            return await query.ToListAsync();
+        }
     }
 }

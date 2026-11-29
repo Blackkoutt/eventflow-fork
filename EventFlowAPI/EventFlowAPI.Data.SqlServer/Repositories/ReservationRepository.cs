@@ -29,10 +29,18 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         private IQueryable<Reservation> Active => WithDetails.Where(r => !r.IsDeleted && r.EndDate > DateTime.Now);
 
-        public Task<Reservation?> GetByIdAsync(int id) => WithDetails.FirstOrDefaultAsync(r => r.Id == id);
-        public override Task<Reservation?> GetOneAsync(int id) => GetByIdAsync(id);
+        public Task<Reservation?> GetByIdAsync(int id)
+        {
+            return WithDetails.FirstOrDefaultAsync(r => r.Id == id);
+        }
+        public override Task<Reservation?> GetOneAsync(int id)
+        {
+            return GetByIdAsync(id);
+        }
         public override async Task<IEnumerable<Reservation>> GetAllAsync(Func<IQueryable<Reservation>, IQueryable<Reservation>>? query = null)
-            => await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
+        {
+            return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
+        }
 
         public Task<IReadOnlyList<Reservation>> GetPageAsync(ReservationQuery query, string? userId = null)
         {
@@ -45,21 +53,31 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<IReadOnlyList<Reservation>> GetByGuidAsync(Guid reservationGuid)
-            => ToListAsync(WithDetails.Where(r => r.ReservationGuid == reservationGuid));
+        {
+            return ToListAsync(WithDetails.Where(r => r.ReservationGuid == reservationGuid));
+        }
 
         public Task<IReadOnlyList<Reservation>> GetOtherFestivalReservationsAsync(int excludedReservationId, string userId, int festivalId)
-            => ToListAsync(WithDetails.Where(r => r.Id != excludedReservationId &&
-                                                  r.UserId == userId &&
-                                                  r.Ticket.FestivalId == festivalId));
+        {
+            return ToListAsync(WithDetails.Where(r => r.Id != excludedReservationId &&
+                                                      r.UserId == userId &&
+                                                      r.Ticket.FestivalId == festivalId));
+        }
 
         public Task<IReadOnlyList<Reservation>> GetActiveForEventAsync(int eventId)
-            => ToListAsync(Active.Where(r => r.Ticket.EventId == eventId));
+        {
+            return ToListAsync(Active.Where(r => r.Ticket.EventId == eventId));
+        }
 
         public Task<IReadOnlyList<Reservation>> GetActiveForFestivalAsync(int festivalId)
-            => ToListAsync(Active.Where(r => r.Ticket.FestivalId == festivalId));
+        {
+            return ToListAsync(Active.Where(r => r.Ticket.FestivalId == festivalId));
+        }
 
         public Task<IReadOnlyList<Reservation>> GetFinishedForFestivalAsync(int festivalId)
-            => ToListAsync(WithDetails.Where(r => r.EndDate < DateTime.Now && !r.IsDeleted && r.Ticket.FestivalId == festivalId));
+        {
+            return ToListAsync(WithDetails.Where(r => r.EndDate < DateTime.Now && !r.IsDeleted && r.Ticket.FestivalId == festivalId));
+        }
 
         public Task<IReadOnlyList<Reservation>> GetActiveInHallsAsync(IEnumerable<int> hallIds)
         {
@@ -68,11 +86,18 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<IReadOnlyList<Reservation>> GetActiveForDefaultHallAsync(int? defaultHallId)
-            => ToListAsync(Active.Where(r => r.Ticket.Event.Hall.DefaultId == defaultHallId));
+        {
+            return ToListAsync(Active.Where(r => r.Ticket.Event.Hall.DefaultId == defaultHallId));
+        }
 
         public Task<IReadOnlyList<Reservation>> GetActiveForEventPassAsync(int eventPassId)
-            => ToListAsync(Active.Where(r => r.EventPassId == eventPassId));
+        {
+            return ToListAsync(Active.Where(r => r.EventPassId == eventPassId));
+        }
 
-        private static async Task<IReadOnlyList<Reservation>> ToListAsync(IQueryable<Reservation> query) => await query.ToListAsync();
+        private static async Task<IReadOnlyList<Reservation>> ToListAsync(IQueryable<Reservation> query)
+        {
+            return await query.ToListAsync();
+        }
     }
 }

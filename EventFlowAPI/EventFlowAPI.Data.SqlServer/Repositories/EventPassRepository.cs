@@ -16,10 +16,18 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                                         .Include(ep => ep.PassType)
                                                         .AsSplitQuery();
 
-        public Task<EventPass?> GetByIdAsync(int id) => WithDetails.FirstOrDefaultAsync(ep => ep.Id == id);
-        public override Task<EventPass?> GetOneAsync(int id) => GetByIdAsync(id);
+        public Task<EventPass?> GetByIdAsync(int id)
+        {
+            return WithDetails.FirstOrDefaultAsync(ep => ep.Id == id);
+        }
+        public override Task<EventPass?> GetOneAsync(int id)
+        {
+            return GetByIdAsync(id);
+        }
         public override async Task<IEnumerable<EventPass>> GetAllAsync(Func<IQueryable<EventPass>, IQueryable<EventPass>>? query = null)
-            => await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
+        {
+            return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
+        }
 
         public async Task<IReadOnlyList<EventPass>> GetPageAsync(EventPassQuery query, string? userId = null)
         {
@@ -32,6 +40,8 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<EventPass?> GetActiveForUserAsync(string userId)
-            => WithDetails.FirstOrDefaultAsync(ep => ep.UserId == userId && !ep.IsDeleted && ep.EndDate > DateTime.Now);
+        {
+            return WithDetails.FirstOrDefaultAsync(ep => ep.UserId == userId && !ep.IsDeleted && ep.EndDate > DateTime.Now);
+        }
     }
 }
