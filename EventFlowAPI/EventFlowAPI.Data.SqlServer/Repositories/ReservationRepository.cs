@@ -131,7 +131,6 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
             return rows.ToDictionary(r => r.Id, r => new TicketIncome(r.Count, r.Total));
         }
 
-        // Paid reservations: not cancelled, not paid with a pass, for a ticket that is still on sale
         private IQueryable<Reservation> Paid => Table.Where(r => !r.IsDeleted && r.EventPassId == null && !r.Ticket.IsDeleted);
     }
 }

@@ -8,10 +8,6 @@ using EventFlowAPI.Logic.UnitOfWork;
 
 namespace EventFlowAPI.Logic.Services.OtherServices.Services
 {
-    /// <summary>
-    /// Builds the admin statistics. Counts and sums are computed by the database; only the records of the
-    /// requested period are loaded where a breakdown (by type, hall, user, ...) is needed.
-    /// </summary>
     public class StatisticsService(IUnitOfWork unitOfWork) : IStatisticsService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;

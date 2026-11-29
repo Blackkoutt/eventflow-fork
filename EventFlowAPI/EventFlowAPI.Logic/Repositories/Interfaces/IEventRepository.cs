@@ -13,8 +13,6 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
         Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedEventId = null);
 
-        // Statistics
-        /// <summary>Not deleted events whose time overlaps the period.</summary>
         Task<IReadOnlyList<Event>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate);
         Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate);
         Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate);
