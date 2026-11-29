@@ -70,7 +70,7 @@ namespace EventFlowAPI.Logic.Identity.Services.Services
             if (id == null || id == string.Empty)
                 return Result<User>.Failure(Error.RouteParamOutOfRange);
 
-            var record = await _unitOfWork.Users.GetOneAsync(id);
+            var record = await _unitOfWork.Users.GetByIdAsync(id);
             if (record == null)
                 return Result<User>.Failure(Error.NotFound);
 

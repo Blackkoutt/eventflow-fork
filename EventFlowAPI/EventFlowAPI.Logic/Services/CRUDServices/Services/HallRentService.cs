@@ -374,9 +374,15 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             throw new NotImplementedException();
         }
 
-        private HallRent MapAsEntity(HallRentRequestDto requestDto) => requestDto.ToEntity();
+        private HallRent MapAsEntity(HallRentRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateHallRentRequestDto requestDto, HallRent oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateHallRentRequestDto requestDto, HallRent oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<HallRentResponseDto>> AddAsync(HallRentRequestDto? requestDto)
         {

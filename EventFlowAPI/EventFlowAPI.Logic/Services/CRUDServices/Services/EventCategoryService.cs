@@ -104,11 +104,20 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Result<bool>.Success(result);
         }
 
-        private EventCategoryResponseDto MapAsDto(EventCategory entity) => entity.ToResponse();
+        private EventCategoryResponseDto MapAsDto(EventCategory entity)
+        {
+            return entity.ToResponse();
+        }
 
-        private EventCategory MapAsEntity(EventCategoryRequestDto requestDto) => requestDto.ToEntity();
+        private EventCategory MapAsEntity(EventCategoryRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateEventCategoryRequestDto requestDto, EventCategory oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateEventCategoryRequestDto requestDto, EventCategory oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<EventCategoryResponseDto>> GetOneAsync(int id)
         {

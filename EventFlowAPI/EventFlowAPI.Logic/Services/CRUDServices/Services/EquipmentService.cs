@@ -80,11 +80,20 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Result<bool>.Success(result);
         }
 
-        private EquipmentResponseDto MapAsDto(Equipment entity) => entity.ToResponse();
+        private EquipmentResponseDto MapAsDto(Equipment entity)
+        {
+            return entity.ToResponse();
+        }
 
-        private Equipment MapAsEntity(EquipmentRequestDto requestDto) => requestDto.ToEntity();
+        private Equipment MapAsEntity(EquipmentRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateEquipmentRequestDto requestDto, Equipment oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateEquipmentRequestDto requestDto, Equipment oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<EquipmentResponseDto>> GetOneAsync(int id)
         {

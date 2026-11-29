@@ -196,13 +196,25 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return responseDto;
         }
 
-        IEnumerable<HallTypeResponseDto> IHallTypeService.MapAsDto(IEnumerable<HallType> records) => MapAsDto(records);
+        IEnumerable<HallTypeResponseDto> IHallTypeService.MapAsDto(IEnumerable<HallType> records)
+        {
+            return MapAsDto(records);
+        }
 
-        HallTypeResponseDto IHallTypeService.MapAsDto(HallType entity) => MapAsDto(entity);
+        HallTypeResponseDto IHallTypeService.MapAsDto(HallType entity)
+        {
+            return MapAsDto(entity);
+        }
 
-        private HallType MapAsEntity(HallTypeRequestDto requestDto) => requestDto.ToEntity();
+        private HallType MapAsEntity(HallTypeRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateHallTypeRequestDto requestDto, HallType oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateHallTypeRequestDto requestDto, HallType oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<HallTypeResponseDto>> GetOneAsync(int id)
         {

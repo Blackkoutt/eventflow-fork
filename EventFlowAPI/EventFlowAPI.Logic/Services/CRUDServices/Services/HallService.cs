@@ -429,8 +429,10 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return changedSeats;
         }
 
-        private bool IsSeatNumbersInHallAreUnique(ICollection<SeatRequestDto> seats) =>
-            seats.Count == seats.Select(seat => seat.SeatNr).Distinct().Count();
+        private bool IsSeatNumbersInHallAreUnique(ICollection<SeatRequestDto> seats)
+        {
+            return seats.Count == seats.Select(seat => seat.SeatNr).Distinct().Count();
+        }
 
         private async Task<bool> IsAllSeatTypesExistInDB(ICollection<SeatRequestDto> seats)
         {
@@ -725,8 +727,10 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return responseDto;
         }
 
-        private Hall MapAsEntity(HallRequestDto requestDto) =>
-            PrepareEntity(requestDto.ToEntity(), true, requestDto.Seats);
+        private Hall MapAsEntity(HallRequestDto requestDto)
+        {
+            return PrepareEntity(requestDto.ToEntity(), true, requestDto.Seats);
+        }
 
         private Hall PrepareEntity(Hall hallEntity, bool hasDetails, ICollection<SeatRequestDto> seats)
         {

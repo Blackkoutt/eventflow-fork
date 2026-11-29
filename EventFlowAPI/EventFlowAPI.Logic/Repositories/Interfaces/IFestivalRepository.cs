@@ -14,7 +14,11 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         /// <summary>Festivals that are not deleted or finished and contain any of the events.</summary>
         Task<IReadOnlyList<Festival>> GetActiveWithAnyEventAsync(IEnumerable<int> eventIds);
         Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
-        // TODO (block 6): statistics should be computed in the database instead of loading every festival
-        Task<IReadOnlyList<Festival>> GetAllAsync();
+
+        // Statistics
+        /// <summary>Not deleted festivals whose time overlaps the period.</summary>
+        Task<IReadOnlyList<Festival>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate);
+        Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate);
     }
 }

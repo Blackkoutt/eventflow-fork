@@ -760,9 +760,15 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             throw new NotImplementedException();
         }
 
-        private Reservation MapAsEntity(ReservationRequestDto requestDto) => requestDto.ToEntity();
+        private Reservation MapAsEntity(ReservationRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdateReservationRequestDto requestDto, Reservation oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdateReservationRequestDto requestDto, Reservation oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<ReservationResponseDto>> AddAsync(ReservationRequestDto? requestDto)
         {

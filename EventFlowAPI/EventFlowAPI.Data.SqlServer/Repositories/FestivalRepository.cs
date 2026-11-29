@@ -20,10 +20,14 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                                          .AsSplitQuery();
 
         public override Task<Festival?> GetByIdAsync(int id)
-            => WithDetails.FirstOrDefaultAsync(f => f.Id == id);
+        {
+            return WithDetails.FirstOrDefaultAsync(f => f.Id == id);
+        }
 
         public Task<IReadOnlyList<Festival>> GetPageAsync(FestivalQuery query)
-            => ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+        }
 
         public Task<IReadOnlyList<Festival>> GetActiveWithAnyEventAsync(IEnumerable<int> eventIds)
         {
@@ -34,9 +38,26 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
-            => Table.AnyAsync(f => f.Id != excludedId && !f.IsDeleted && f.EndDate >= DateTime.Now &&
-                                   f.Name.ToLower() == name.ToLower());
+        {
+            return Table.AnyAsync(f => f.Id != excludedId && !f.IsDeleted && f.EndDate >= DateTime.Now &&
+                                       f.Name.ToLower() == name.ToLower());
+        }
 
-        public Task<IReadOnlyList<Festival>> GetAllAsync() => ToListAsync(WithDetails);
+        public Task<IReadOnlyList<Festival>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return ToListAsync(Table.AsNoTracking()
+                                    .Include(f => f.Events)
+                                    .Where(f => startDate < f.EndDate && endDate > f.StartDate && !f.IsDeleted));
+        }
+
+        public Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return Table.CountAsync(f => f.AddDate >= startDate && f.AddDate <= endDate && !f.IsDeleted);
+        }
+
+        public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
+        {
+            return Table.CountAsync(f => f.DeleteDate >= startDate && f.DeleteDate <= endDate && f.IsDeleted);
+        }
     }
 }

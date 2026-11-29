@@ -153,13 +153,25 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return responseDto;
         }
 
-        IEnumerable<PartnerResponseDto> IPartnerService.MapAsDto(IEnumerable<Partner> records) => MapAsDto(records);
+        IEnumerable<PartnerResponseDto> IPartnerService.MapAsDto(IEnumerable<Partner> records)
+        {
+            return MapAsDto(records);
+        }
 
-        PartnerResponseDto IPartnerService.MapAsDto(Partner entity) => MapAsDto(entity);
+        PartnerResponseDto IPartnerService.MapAsDto(Partner entity)
+        {
+            return MapAsDto(entity);
+        }
 
-        private Partner MapAsEntity(PartnerRequestDto requestDto) => requestDto.ToEntity();
+        private Partner MapAsEntity(PartnerRequestDto requestDto)
+        {
+            return requestDto.ToEntity();
+        }
 
-        private IEntity MapToEntity(UpdatePartnerRequestDto requestDto, Partner oldEntity) => requestDto.ApplyTo(oldEntity);
+        private IEntity MapToEntity(UpdatePartnerRequestDto requestDto, Partner oldEntity)
+        {
+            return requestDto.ApplyTo(oldEntity);
+        }
 
         public async Task<Result<PartnerResponseDto>> GetOneAsync(int id)
         {
