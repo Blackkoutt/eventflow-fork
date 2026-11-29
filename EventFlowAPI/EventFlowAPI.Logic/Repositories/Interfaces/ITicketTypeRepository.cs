@@ -1,9 +1,14 @@
-﻿using EventFlowAPI.DB.Entities;
+using EventFlowAPI.DB.Entities;
+using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Repositories.Interfaces.BaseInterfaces;
 
 namespace EventFlowAPI.Logic.Repositories.Interfaces
 {
-    public interface ITicketTypeRepository : IGenericRepository<TicketType>
+    public interface ITicketTypeRepository : IEntityRepository<TicketType>
     {
+        Task<IReadOnlyList<TicketType>> GetPageAsync(TicketTypeQuery query);
+        Task<IReadOnlyList<TicketType>> GetActiveAsync();
+        Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null);
+        Task<bool> IsUsedAsync(int id);
     }
 }
