@@ -7,6 +7,8 @@ namespace EventFlowAPI.Logic.Query.Abstract
     public sealed record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int? PageNumber, int? PageSize)
     {
         public static PagedResult<T> Empty(int? pageNumber = null, int? pageSize = null)
-            => new([], 0, pageNumber, pageSize);
+        {
+            return new([], 0, pageNumber, pageSize);
+        }
     }
 }
