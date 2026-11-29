@@ -54,7 +54,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
         // do someghing 
         private async Task<ICollection<Festival>> CancelFestivalIfEssential(IEnumerable<Event> eventsToDelete)
         {
-            // A festival is cancelled when it would be left with two events or fewer
             var deletedEventIds = eventsToDelete.Select(e => e.Id).ToHashSet();
             var festivalsToDelete = (await _unitOfWork.Festivals.GetActiveWithAnyEventAsync(deletedEventIds))
                                         .Where(f => f.Events.Count(e => !deletedEventIds.Contains(e.Id)) <= 2);
@@ -142,7 +141,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
             if (isAnyDateInEventChanged)
             {
-
                 UpdateStartAndEndDateOfReservations(
                     reservationsForEvent: reservationsForEvent,
                     startDate: eventEntity.StartDate,
@@ -491,7 +489,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
         private IEntity MapToEntity(UpdateEventRequestDto requestDto, Event oldEntity)
         {
-
             var eventEntity = (Event)requestDto.ApplyTo(oldEntity);
             if (!string.IsNullOrEmpty(requestDto.LongDescription))
                 eventEntity.LongDescription = requestDto.LongDescription;

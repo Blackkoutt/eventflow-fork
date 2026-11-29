@@ -179,7 +179,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
         private Error UpdateStartAndEndDateOfFestival(Festival festival)
         {
-
             var minFestivalEventStartDate = festival.Events.Min(e => e.StartDate);
             var maxFestivalEventStartDate = festival.Events.Max(e => e.EndDate);
             bool isFestivalDateChanged = false;
@@ -578,7 +577,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
         public async Task<ICollection<Festival>> CancelFestivalIfEssential(IEnumerable<Event> eventsToDelete)
         {
-            // A festival is cancelled when it would be left with two events or fewer
             var deletedEventIds = eventsToDelete.Select(e => e.Id).ToHashSet();
             var festivalsToDelete = (await _repository.GetActiveWithAnyEventAsync(deletedEventIds))
                                         .Where(f => f.Events.Count(e => !deletedEventIds.Contains(e.Id)) <= 2);
