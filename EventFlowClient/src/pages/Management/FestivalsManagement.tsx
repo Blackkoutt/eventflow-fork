@@ -43,6 +43,7 @@ const FestivalsManagement = () => {
     },
     plugins: [eventsService, dragAndDrop],
     locale: "pl-PL",
+    timezone: Temporal.Now.timeZoneId(),
   });
 
   useEffect(() => {

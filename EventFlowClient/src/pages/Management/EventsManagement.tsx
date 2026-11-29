@@ -42,6 +42,7 @@ const EventsManagement = () => {
     },
     plugins: [eventsService],
     locale: "pl-PL",
+    timezone: Temporal.Now.timeZoneId(),
   });
 
   useEffect(() => {

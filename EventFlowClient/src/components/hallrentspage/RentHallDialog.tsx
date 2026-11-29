@@ -50,6 +50,7 @@ const RentHallDialog = forwardRef<HTMLDialogElement, RentHallDialogProps>(
       selectedDate: DateFormatter.ToCalendarDate(new Date()),
       plugins: [eventsService],
       locale: "pl-PL",
+      timezone: Temporal.Now.timeZoneId(),
     });
 
     const { authenticated } = useAuth();

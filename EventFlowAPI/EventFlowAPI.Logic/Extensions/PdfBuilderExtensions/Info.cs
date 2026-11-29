@@ -45,6 +45,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
                 .ExtendHorizontal()
                 .PaddingTop(options.PadTop)
                 .PaddingBottom(options.PadBottom)
+                .PaddingHorizontal(options.PadTop)
                 .AlignCenter()
                 .Column(column =>
                 {
