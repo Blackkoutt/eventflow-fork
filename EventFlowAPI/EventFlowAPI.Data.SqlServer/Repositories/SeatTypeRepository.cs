@@ -32,7 +32,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         public Task<bool> ActiveNameOrColorExistsAsync(string name, string seatColor, int? excludedId = null)
         {
             return Table.AnyAsync(st => st.Id != excludedId && !st.IsDeleted &&
-                                      (st.Name.ToLower() == name.ToLower() || st.SeatColor == seatColor));
+                                        (st.Name.ToLower() == name.ToLower() || st.SeatColor == seatColor));
         }
 
         public Task<bool> IsUsedAsync(int id)

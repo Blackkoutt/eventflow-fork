@@ -10,26 +10,23 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 {
     public sealed class HallRepository(APIContext context) : EntityRepository<Hall>(context), IHallRepository
     {
-        private IQueryable<Hall> WithDetails()
-        {
-            return Table.Include(h => h.Type)
-                        .ThenInclude(t => t.Equipments)
-                    .Include(h => h.Seats)
-                        .ThenInclude(s => s.SeatType)
-                    .Include(h => h.Seats)
-                        .ThenInclude(s => s.Reservations);
-        }
+        private IQueryable<Hall> WithDetails => Table.Include(h => h.Type)
+                                                         .ThenInclude(t => t.Equipments)
+                                                     .Include(h => h.Seats)
+                                                         .ThenInclude(s => s.SeatType)
+                                                     .Include(h => h.Seats)
+                                                         .ThenInclude(s => s.Reservations);
 
         public override Task<Hall?> GetByIdAsync(int id)
         {
-            return WithDetails().FirstOrDefaultAsync(h => h.Id == id);
+            return WithDetails.FirstOrDefaultAsync(h => h.Id == id);
         }
 
         public Task<IReadOnlyList<Hall>> GetPageAsync(HallQuery query)
         {
-            return ToListAsync(WithDetails().Where(h => h.IsVisible)
-                                            .ByQuery(query)
-                                            .GetPage(query.PageNumber, query.PageSize));
+            return ToListAsync(WithDetails.Where(h => h.IsVisible)
+                                          .ByQuery(query)
+                                          .GetPage(query.PageNumber, query.PageSize));
         }
 
         public Task<bool> VisibleHallNrExistsAsync(int hallNr, int? excludedId = null)
@@ -47,7 +44,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<IReadOnlyList<Hall>> GetCopiesAsync(int defaultHallId, int excludedId)
         {
-            return ToListAsync(WithDetails().Where(h => h.Id != excludedId && h.DefaultId == defaultHallId));
+            return ToListAsync(WithDetails.Where(h => h.Id != excludedId && h.DefaultId == defaultHallId));
         }
 
         public async Task<Hall> AddCopyAsync(Hall source)

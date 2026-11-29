@@ -27,8 +27,8 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         public async Task<IReadOnlyList<User>> GetPageAsync(QueryObject query)
         {
             return await context.Users.SortBy(query.SortBy, query.SortDirection)
-                                .GetPage(query.PageNumber, query.PageSize)
-                                .ToListAsync();
+                                      .GetPage(query.PageNumber, query.PageSize)
+                                      .ToListAsync();
         }
 
         public async Task AddAsync(User user)

@@ -10,32 +10,29 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 {
     public sealed class FestivalRepository(APIContext context) : EntityRepository<Festival>(context), IFestivalRepository
     {
-        private IQueryable<Festival> WithDetails()
-        {
-            return Table.Include(f => f.Events.OrderBy(e => e.Id))
-                        .ThenInclude(e => e.Category)
-                    .Include(f => f.Events.OrderBy(e => e.Id))
-                        .ThenInclude(e => e.Hall)
-                    .Include(f => f.Partners)
-                    .Include(f => f.Tickets)
-                        .ThenInclude(t => t.TicketType)
-                    .AsSplitQuery();
-        }
+        private IQueryable<Festival> WithDetails => Table.Include(f => f.Events.OrderBy(e => e.Id))
+                                                             .ThenInclude(e => e.Category)
+                                                         .Include(f => f.Events.OrderBy(e => e.Id))
+                                                             .ThenInclude(e => e.Hall)
+                                                         .Include(f => f.Partners)
+                                                         .Include(f => f.Tickets)
+                                                             .ThenInclude(t => t.TicketType)
+                                                         .AsSplitQuery();
 
         public override Task<Festival?> GetByIdAsync(int id)
         {
-            return WithDetails().FirstOrDefaultAsync(f => f.Id == id);
+            return WithDetails.FirstOrDefaultAsync(f => f.Id == id);
         }
 
         public Task<IReadOnlyList<Festival>> GetPageAsync(FestivalQuery query)
         {
-            return ToListAsync(WithDetails().ByQuery(query).GetPage(query.PageNumber, query.PageSize));
+            return ToListAsync(WithDetails.ByQuery(query).GetPage(query.PageNumber, query.PageSize));
         }
 
         public Task<IReadOnlyList<Festival>> GetActiveWithAnyEventAsync(IEnumerable<int> eventIds)
         {
             var idList = eventIds.Distinct().ToList();
-            return ToListAsync(WithDetails().Where(f => !f.IsDeleted &&
+            return ToListAsync(WithDetails.Where(f => !f.IsDeleted &&
                                                       f.EndDate > DateTime.Now &&
                                                       f.Events.Any(e => idList.Contains(e.Id))));
         }
@@ -43,7 +40,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
         {
             return Table.AnyAsync(f => f.Id != excludedId && !f.IsDeleted && f.EndDate >= DateTime.Now &&
-                                     f.Name.ToLower() == name.ToLower());
+                                       f.Name.ToLower() == name.ToLower());
         }
 
         public Task<IReadOnlyList<Festival>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)

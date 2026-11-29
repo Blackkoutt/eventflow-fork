@@ -10,22 +10,18 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 {
     public sealed class EventPassRepository(APIContext context) : EntityRepository<EventPass>(context), IEventPassRepository
     {
-        private IQueryable<EventPass> WithDetails()
-        {
-            return _context.EventPass
-                           .Include(ep => ep.User)
-                           .Include(ep => ep.PassType)
-                           .AsSplitQuery();
-        }
-
+        private IQueryable<EventPass> WithDetails => _context.EventPass
+                                                        .Include(ep => ep.User)
+                                                        .Include(ep => ep.PassType)
+                                                        .AsSplitQuery();
         public override Task<EventPass?> GetByIdAsync(int id)
         {
-            return WithDetails().FirstOrDefaultAsync(ep => ep.Id == id);
+            return WithDetails.FirstOrDefaultAsync(ep => ep.Id == id);
         }
 
         public async Task<IReadOnlyList<EventPass>> GetPageAsync(EventPassQuery query, string? userId = null)
         {
-            var passes = WithDetails().ByQuery(query);
+            var passes = WithDetails.ByQuery(query);
             if (userId != null)
             {
                 passes = passes.Where(ep => ep.UserId == userId);
@@ -35,17 +31,17 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public Task<EventPass?> GetActiveForUserAsync(string userId)
         {
-            return WithDetails().FirstOrDefaultAsync(ep => ep.UserId == userId && !ep.IsDeleted && ep.EndDate > DateTime.Now);
+            return WithDetails.FirstOrDefaultAsync(ep => ep.UserId == userId && !ep.IsDeleted && ep.EndDate > DateTime.Now);
         }
 
         public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
         {
             var groups = await Table.Where(ep => !ep.IsDeleted &&
-                                               ((ep.StartDate >= startDate && ep.StartDate <= endDate) ||
-                                                (ep.RenewalDate >= startDate && ep.RenewalDate <= endDate)))
-                                  .GroupBy(ep => ep.PaymentType)
-                                  .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(ep => ep.PaymentAmount) })
-                                  .ToListAsync();
+                                                 ((ep.StartDate >= startDate && ep.StartDate <= endDate) ||
+                                                  (ep.RenewalDate >= startDate && ep.RenewalDate <= endDate)))
+                                    .GroupBy(ep => ep.PaymentType)
+                                    .Select(g => new { Type = g.Key, Count = g.Count(), Total = g.Sum(ep => ep.PaymentAmount) })
+                                    .ToListAsync();
             return new PaymentSummary(groups.Sum(g => g.Total), groups.Sum(g => g.Count), groups.ToDictionary(g => g.Type, g => g.Count));
         }
 
