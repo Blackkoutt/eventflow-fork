@@ -2,10 +2,6 @@
 
 namespace EventFlowAPI.Logic.UnitOfWork
 {
-    /// <summary>
-    /// Gives access to every repository of one database and saves their changes together.
-    /// Each database (relational, object-relational, NoSQL) has its own implementation.
-    /// </summary>
     public interface IUnitOfWork
     {
         IUserRepository Users { get; }

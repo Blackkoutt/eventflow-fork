@@ -13,10 +13,7 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         Task<IReadOnlyList<HallRent>> GetStartingAfterInHallsAsync(IEnumerable<int> hallIds, DateTime after);
         Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedHallRentId = null);
 
-        // Statistics
-        /// <summary>Rents booked in the period and not cancelled.</summary>
         Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate);
-        /// <summary>Not cancelled rents whose time overlaps the period.</summary>
         Task<IReadOnlyList<HallRent>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate);
         Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate);
     }
