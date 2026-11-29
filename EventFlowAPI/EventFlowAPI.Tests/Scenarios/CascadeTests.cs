@@ -154,5 +154,21 @@ namespace EventFlowAPI.Tests.Scenarios
             (await lookups.GetStatusAsync($"/api/Reservations/{reservationId}", "reservationStatus")).ShouldBe("Canceled");
             (await lookups.GetStatusAsync($"/api/HallRents/{rentId}", "hallRentStatus")).ShouldBe("Canceled");
         }
+
+        [Fact]
+        public async Task Deleting_an_event_with_reservations_cancels_it_and_its_reservations()
+        {
+            var admin = await _factory.CreateClientAsync(TestUsers.Admin);
+            var user = await _world.RegisterUserAsync();
+            var lookups = new ApiLookups(user.Client);
+            var eventId = await _world.CreateEventAsync();
+            var reservationId = await _world.ReserveSeatAsync(user.Client, eventId);
+
+            var response = await admin.DeleteAsync($"/api/Events/{eventId}");
+
+            response.StatusCode.ShouldBe(HttpStatusCode.NoContent, await admin.ReadErrorsAsync(response));
+            (await lookups.GetStatusAsync($"/api/Events/{eventId}", "eventStatus")).ShouldBe("Canceled");
+            (await lookups.GetStatusAsync($"/api/Reservations/{reservationId}", "reservationStatus")).ShouldBe("Canceled");
+        }
     }
 }

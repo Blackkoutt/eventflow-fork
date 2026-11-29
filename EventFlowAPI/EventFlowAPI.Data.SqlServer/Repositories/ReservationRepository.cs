@@ -85,6 +85,15 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
             return ToListAsync(Active.Where(r => r.EventPassId == eventPassId));
         }
 
+        public async Task<IReadOnlySet<int>> GetActiveReservedSeatIdsAsync(int eventId)
+        {
+            var seatIds = await Table.Where(r => !r.IsDeleted && r.EndDate >= DateTime.Now && r.Ticket.EventId == eventId)
+                                     .SelectMany(r => r.Seats.Select(s => s.Id))
+                                     .Distinct()
+                                     .ToListAsync();
+            return seatIds.ToHashSet();
+        }
+
         public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
         {
             var groups = await Table.Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate &&

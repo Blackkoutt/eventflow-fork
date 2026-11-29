@@ -44,7 +44,7 @@ Authorization is checked once for all endpoints in `Authorization`; scenario tes
 
 Tests named `..._currently_...` document defects that exist today; change their expectation together with the fix.
 
-Tests marked `Category=DatabaseSpecific` assert details of SQL Server and the current schema (foreign key errors, row counts per table, `OFFSET` errors). To check only the API contract, e.g. against another database implementation:
+Tests marked `Category=DatabaseSpecific` assert details of SQL Server and the current schema (row counts per table, `OFFSET` errors). To check only the API contract, e.g. against another database implementation:
 
 ```
 dotnet test EventFlowAPI/EventFlowAPI.Tests --filter Category!=DatabaseSpecific

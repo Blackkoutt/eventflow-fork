@@ -13,8 +13,6 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
             return await context.Seat
                                 .Include(s => s.Hall)
                                 .Include(s => s.SeatType)
-                                .Include(s => s.Reservations)
-                                    .ThenInclude(r => r.Ticket)
                                 .AsSplitQuery()
                                 .Where(s => idList.Contains(s.Id))
                                 .ToListAsync();
