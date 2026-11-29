@@ -83,7 +83,6 @@ namespace EventFlowAPI.Data.SqlServer
         public IFestivalRepository Festivals => _festivals;
         public ITicketRepository Tickets => _tickets;
 
-        // Repositories not yet moved to specific methods (blocks 5-6)
         private Dictionary<Type, IRepository> InitRepositoriesDictionary()
         {
             return new Dictionary<Type, IRepository>
