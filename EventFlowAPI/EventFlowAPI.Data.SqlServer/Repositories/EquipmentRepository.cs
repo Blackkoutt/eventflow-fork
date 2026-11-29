@@ -11,9 +11,11 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     public sealed class EquipmentRepository(APIContext context) : EntityRepository<Equipment>(context), IEquipmentRepository
     {
         public Task<IReadOnlyList<Equipment>> GetPageAsync(EquipmentQuery query)
-            => ToListAsync(Table.ByName(query)
-                                .SortBy(query.SortBy, query.SortDirection)
-                                .GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(Table.ByName(query)
+                                    .SortBy(query.SortBy, query.SortDirection)
+                                    .GetPage(query.PageNumber, query.PageSize));
+        }
 
         public Task<IReadOnlyList<Equipment>> GetByIdsAsync(IEnumerable<int> ids)
         {
@@ -22,6 +24,8 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<bool> NameExistsAsync(string name, int? excludedId = null)
-            => Table.AnyAsync(e => e.Id != excludedId && e.Name.ToLower() == name.ToLower());
+        {
+            return Table.AnyAsync(e => e.Id != excludedId && e.Name.ToLower() == name.ToLower());
+        }
     }
 }

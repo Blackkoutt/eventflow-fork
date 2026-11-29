@@ -20,6 +20,9 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
                                 .ToListAsync();
         }
 
-        public Task<bool> ExistsAsync(int id) => context.Seat.AnyAsync(s => s.Id == id);
+        public Task<bool> ExistsAsync(int id)
+        {
+            return context.Seat.AnyAsync(s => s.Id == id);
+        }
     }
 }
