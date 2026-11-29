@@ -15,6 +15,7 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
         Task<IReadOnlyList<Reservation>> GetActiveInHallsAsync(IEnumerable<int> hallIds);
         Task<IReadOnlyList<Reservation>> GetActiveForDefaultHallAsync(int? defaultHallId);
         Task<IReadOnlyList<Reservation>> GetActiveForEventPassAsync(int eventPassId);
+        Task<IReadOnlySet<int>> GetActiveReservedSeatIdsAsync(int eventId);
 
         Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate);
         Task<IReadOnlyList<Reservation>> GetMadeInPeriodAsync(DateTime startDate, DateTime endDate);

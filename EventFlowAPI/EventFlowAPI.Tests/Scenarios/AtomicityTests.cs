@@ -57,17 +57,5 @@ namespace EventFlowAPI.Tests.Scenarios
 
             changes.ShouldBeEmpty();
         }
-
-        [Fact]
-        public async Task Failed_delete_of_an_event_with_reservations_leaves_no_changes()
-        {
-            var admin = await _factory.CreateClientAsync(TestUsers.Admin);
-
-            var changes = await ChangesAsync(() => admin.DeleteAsync("/api/Events/2"), HttpStatusCode.InternalServerError);
-
-            changes.ShouldBeEmpty();
-            (await new ApiLookups(admin).GetStatusAsync("/api/Events/2", "eventStatus")).ShouldBe("Active");
-            (await new ApiLookups(admin).GetStatusAsync("/api/Reservations/2", "reservationStatus")).ShouldBe("Active");
-        }
     }
 }

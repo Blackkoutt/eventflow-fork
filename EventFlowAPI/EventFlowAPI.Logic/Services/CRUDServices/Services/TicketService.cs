@@ -122,11 +122,12 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             if (updatedTickets.Count() != festival.Tickets.Count())
             {
                 var ticketsToDelete = festival.Tickets.Except(updatedTickets.Union(addedTickets)).ToList();
+                var ticketIdsWithReservations = await _repository.GetIdsWithReservationsAsync(ticketsToDelete.Select(t => t.Id));
                 Log.Information("Tickets to delete (not updated): {TicketsToDelete}", string.Join(", ", ticketsToDelete.Select(t => t.Id)));
 
                 foreach (var ticket in ticketsToDelete)
                 {
-                    if (ticket.Reservations.Any())
+                    if (ticketIdsWithReservations.Contains(ticket.Id))
                     {
                         Log.Information("Marking ticket {TicketId} as deleted because it has reservations.", ticket.Id);
                         ticket.IsDeleted = true;
@@ -176,10 +177,11 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             }
             if (updatedTickets.Count() != oldEvent.Tickets.Where(t => t.Festival == null).Count())
             {
-                var ticketsToDelete = oldEvent.Tickets.Where(t => t.Festival == null).Except(updatedTickets);
+                var ticketsToDelete = oldEvent.Tickets.Where(t => t.Festival == null).Except(updatedTickets).ToList();
+                var ticketIdsWithReservations = await _repository.GetIdsWithReservationsAsync(ticketsToDelete.Select(t => t.Id));
                 foreach (var ticket in ticketsToDelete)
                 {
-                    if (ticket.Reservations.Any())
+                    if (ticketIdsWithReservations.Contains(ticket.Id))
                     {
                         ticket.IsDeleted = true;
                         _repository.Update(ticket);
@@ -231,10 +233,11 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             var tickets = await _repository.GetForEventsOrFestivalsAsync(
                                    eventsToDelete.Select(e => e.Id),
                                    festivalsToDelete.Select(f => f.Id));
+            var ticketIdsWithReservations = await _repository.GetIdsWithReservationsAsync(tickets.Select(t => t.Id));
 
             foreach (var ticket in tickets)
             {
-                if (ticket.Reservations.Any())
+                if (ticketIdsWithReservations.Contains(ticket.Id))
                 {
                     ticket.IsDeleted = true;
                     _repository.Update(ticket);

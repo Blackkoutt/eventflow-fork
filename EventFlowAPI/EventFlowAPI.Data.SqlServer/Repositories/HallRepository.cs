@@ -13,9 +13,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         private IQueryable<Hall> WithDetails => Table.Include(h => h.Type)
                                                          .ThenInclude(t => t.Equipments)
                                                      .Include(h => h.Seats)
-                                                         .ThenInclude(s => s.SeatType)
-                                                     .Include(h => h.Seats)
-                                                         .ThenInclude(s => s.Reservations);
+                                                         .ThenInclude(s => s.SeatType);
 
         public override Task<Hall?> GetByIdAsync(int id)
         {

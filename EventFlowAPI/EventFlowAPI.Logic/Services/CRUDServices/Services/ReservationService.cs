@@ -548,10 +548,11 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             int correctSeatsCount = 0;
             foreach (var eventEntity in eventList)
             {
+                var reservedSeatIds = await _unitOfWork.Reservations.GetActiveReservedSeatIdsAsync(eventEntity.Id);
                 foreach (var seat in seats)
                 {
                     if (eventEntity.Hall.Seats.Any(s => s.Id == seat.Id)) correctSeatsCount++;
-                    if (_seatService.IsSeatHaveActiveReservationForEvent(seat, eventEntity))
+                    if (reservedSeatIds.Contains(seat.Id))
                         return SeatError.SeatNotAvailable;
                 }
             }

@@ -32,6 +32,16 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
             return ToListAsync(WithDetails.Where(t => t.FestivalId == null && t.EventId == eventId));
         }
 
+        public async Task<IReadOnlySet<int>> GetIdsWithReservationsAsync(IEnumerable<int> ticketIds)
+        {
+            var idList = ticketIds.Distinct().ToList();
+            var usedIds = await _context.Reservation.Where(r => idList.Contains(r.TicketId))
+                                                    .Select(r => r.TicketId)
+                                                    .Distinct()
+                                                    .ToListAsync();
+            return usedIds.ToHashSet();
+        }
+
         public Task<IReadOnlyList<Ticket>> GetForEventsOrFestivalsAsync(IEnumerable<int> eventIds, IEnumerable<int> festivalIds)
         {
             var eventIdList = eventIds.Distinct().ToList();

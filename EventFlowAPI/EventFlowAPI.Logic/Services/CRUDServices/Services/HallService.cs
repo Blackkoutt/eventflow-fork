@@ -563,8 +563,8 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
             var changedSeats = GetListOfChangedSeats(hall!.Seats, hallRequestDto.Seats);
 
-            var haveNotAvailableSeatChanged = changedSeats.Any(seat =>
-                _seatService.IsSeatHaveActiveReservationForEvent(seat, eventEntity));
+            var reservedSeatIds = await _unitOfWork.Reservations.GetActiveReservedSeatIdsAsync(eventEntity.Id);
+            var haveNotAvailableSeatChanged = changedSeats.Any(seat => reservedSeatIds.Contains(seat.Id));
 
             if (haveNotAvailableSeatChanged)
                 return SeatError.NotAvailableSeatChanged;
@@ -766,15 +766,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
         private IEntity MapToEntity(EventHallRequestDto requestDto, Hall oldEntity)
         {         
             var hallEntity = (Hall)requestDto.ApplyTo(oldEntity);
-
-            var seatsWithoutReservations = oldEntity.Seats.Where(s => !s.Reservations.Any());
-            var seatsWithoutReservationsNumbers = seatsWithoutReservations.Select(s => s.SeatNr);
-            var requestSeatsWithoutReservations = requestDto.Seats.Where(s => seatsWithoutReservationsNumbers.Contains(s.SeatNr));
-
-            oldEntity.Seats.ToList().RemoveAll(s => seatsWithoutReservations.Contains(s));
-            var newHallSeatsWithoutReservations = MapSeats(oldEntity.Seats, requestSeatsWithoutReservations.ToList());
-            oldEntity.Seats.ToList().AddRange(newHallSeatsWithoutReservations);
-
 
             /* hallEntity.HallDetails = (HallDetails)requestDto.HallDetails.ApplyTo(oldEntity.HallDetails!);
 
