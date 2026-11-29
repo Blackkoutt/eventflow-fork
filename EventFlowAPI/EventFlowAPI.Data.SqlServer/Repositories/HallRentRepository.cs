@@ -25,10 +25,12 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         {
             return WithDetails.FirstOrDefaultAsync(hr => hr.Id == id);
         }
+
         public override Task<HallRent?> GetOneAsync(int id)
         {
             return GetByIdAsync(id);
         }
+
         public override async Task<IEnumerable<HallRent>> GetAllAsync(Func<IQueryable<HallRent>, IQueryable<HallRent>>? query = null)
         {
             return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();

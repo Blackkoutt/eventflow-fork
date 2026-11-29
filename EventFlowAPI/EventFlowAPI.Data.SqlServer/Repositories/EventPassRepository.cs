@@ -20,10 +20,12 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         {
             return WithDetails.FirstOrDefaultAsync(ep => ep.Id == id);
         }
+
         public override Task<EventPass?> GetOneAsync(int id)
         {
             return GetByIdAsync(id);
         }
+
         public override async Task<IEnumerable<EventPass>> GetAllAsync(Func<IQueryable<EventPass>, IQueryable<EventPass>>? query = null)
         {
             return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();

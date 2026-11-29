@@ -33,10 +33,12 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         {
             return WithDetails.FirstOrDefaultAsync(r => r.Id == id);
         }
+
         public override Task<Reservation?> GetOneAsync(int id)
         {
             return GetByIdAsync(id);
         }
+
         public override async Task<IEnumerable<Reservation>> GetAllAsync(Func<IQueryable<Reservation>, IQueryable<Reservation>>? query = null)
         {
             return await (query?.Invoke(WithDetails) ?? WithDetails).ToListAsync();
