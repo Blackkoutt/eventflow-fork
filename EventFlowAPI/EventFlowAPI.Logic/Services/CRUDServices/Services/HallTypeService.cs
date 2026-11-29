@@ -110,7 +110,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                 return Result<object>.Failure(HallTypeError.CannotDeleteDefaultHallType);
 
             await _fileService.DeletePhoto(entity);
-            // A type used by halls stays in the database (soft delete), so the halls keep it
             if (await _repository.IsUsedAsync(entity.Id))
             {
                 entity.IsDeleted = true;
