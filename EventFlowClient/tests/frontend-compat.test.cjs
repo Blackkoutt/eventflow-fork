@@ -54,17 +54,17 @@ test("installed Schedule-X supports date formatting, plugin updates, and clearin
   const { createCalendar, createViewMonthGrid } = require("@schedule-x/calendar");
   const { createEventsServicePlugin } = require("@schedule-x/events-service");
   const eventsService = createEventsServicePlugin();
-  const start = DateFormatter.FormatDateForCalendar("2030-01-02T10:00:00");
-  const end = DateFormatter.FormatDateForCalendar("2030-01-02T11:00:00");
+  const start = DateFormatter.ToCalendarDateTime("2030-01-02T10:00:00");
+  const end = DateFormatter.ToCalendarDateTime("2030-01-02T11:00:00");
   const calendar = createCalendar({
     views: [createViewMonthGrid()],
-    selectedDate: start.split(" ")[0],
+    selectedDate: DateFormatter.ToCalendarDate("2030-01-02T10:00:00"),
     plugins: [eventsService],
   });
   try {
     eventsService.set([{ id: 1, title: "Event without hall rents", start, end }]);
     assert.equal(eventsService.getAll()[0].title, "Event without hall rents");
-    assert.equal(eventsService.getAll()[0].start, "2030-01-02 10:00");
+    assert.equal(DateFormatter.FromCalendarDateTime(eventsService.getAll()[0].start), "2030-01-02 10:00");
     eventsService.set([]);
     assert.deepEqual(eventsService.getAll(), []);
   } finally {

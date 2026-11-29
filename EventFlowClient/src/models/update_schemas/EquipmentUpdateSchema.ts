@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const EquipmentUpdateSchema = z.object({
   description: z
-    .string({ invalid_type_error: "Niepoprawny typ wartości" })
+    .string({ error: "Niepoprawny typ wartości" })
     .transform((val) => (val === "" ? null : val))
     .refine((val) => {
       if (val !== undefined && val !== null) {

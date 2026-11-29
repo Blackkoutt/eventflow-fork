@@ -41,6 +41,7 @@ namespace EventFlowAPI.Tests.Infrastructure
             await _database.CreateAsync();
             using var scope = Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<APIContext>();
+            context.Database.SetCommandTimeout(TimeSpan.FromMinutes(5));
             await context.Database.MigrateAsync();
             await new SeedDateShifter().ShiftToTodayAsync(context);
         }

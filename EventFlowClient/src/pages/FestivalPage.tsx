@@ -79,7 +79,7 @@ const FestivalPage = () => {
               />
             </div>
           </div>
-          <div className="w-full h-[1px] bg-textPrimary"></div>
+          <div className="w-full h-px bg-textPrimary"></div>
           <div className="flex flex-col justify-start items-start">
             <p className="text-textPrimary">{festival.longDescription}</p>
           </div>

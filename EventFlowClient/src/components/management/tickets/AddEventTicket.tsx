@@ -3,7 +3,7 @@ import {
   EventFestivalTicketRequest,
   EventFestivalTicketSchema,
 } from "../../../models/create_schemas/EventFestivalTicketSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import Input from "../../common/forms/Input";
 import { TicketType } from "../../../models/response_models";
 import { ApiEndpoint } from "../../../helpers/enums/ApiEndpointEnum";
@@ -45,7 +45,7 @@ const AddEventTicket = () => {
   }, [ticketTypes]);
 
   const methods = useForm<EventFestivalTicketRequest>({
-    resolver: zodResolver(EventFestivalTicketSchema),
+    resolver: zodFormResolver(EventFestivalTicketSchema),
   });
   const { formState, watch, setError, clearErrors, reset } = methods;
   const { errors } = formState;
@@ -121,7 +121,7 @@ const AddEventTicket = () => {
             <button
               type="button"
               onClick={onSubmit}
-              className="p-[6px] border-textPrimary border-[1px] rounded-md"
+              className="p-[6px] border-textPrimary border rounded-md"
             >
               <div className="flex flex-row justify-center items-center gap-2">
                 <FontAwesomeIcon icon={faPlus} color="#22c55e" fontSize={13}></FontAwesomeIcon>

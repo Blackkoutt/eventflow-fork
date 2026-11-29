@@ -7,7 +7,7 @@ import { ApiEndpoint } from "../../../helpers/enums/ApiEndpointEnum";
 import { HTTPStatusCode } from "../../../helpers/enums/HTTPStatusCode";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 import { toast } from "react-toastify";
 import {
@@ -42,7 +42,7 @@ const CreateEventPassTypeDialog = forwardRef<HTMLDialogElement, CreateEventPassT
     const [actionPerformed, setActionPerformed] = useState(false);
 
     const methods = useForm<EventPassTypeRequest>({
-      resolver: zodResolver(EventPassTypeSchema),
+      resolver: zodFormResolver(EventPassTypeSchema),
     });
 
     const { handleSubmit, formState, reset } = methods;

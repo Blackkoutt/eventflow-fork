@@ -2,10 +2,7 @@ import { z } from "zod";
 
 export const AdditionalServiceSchema = z.object({
   name: z
-    .string({
-      required_error: "Nazwa jest wymagana",
-      invalid_type_error: "Niepoprawny typ wartości",
-    })
+    .string({ error: (issue) => (issue.input === undefined ? "Nazwa jest wymagana" : "Niepoprawny typ wartości") })
     .min(2, "Nazwa powinna zawierać przynajmniej 2 znaki.")
     .max(40, "Nazwa powinna zawierać maksymalnie 40 znaków."),
 
@@ -17,10 +14,7 @@ export const AdditionalServiceSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Cena jest wymagana",
-        invalid_type_error: "Cena jest wymagana",
-      })
+      .number({ error: "Cena jest wymagana" })
       .refine((val) => val >= 1 && val < 10000, "Cena musi być z zakresu (1-9999).")
   ),
 

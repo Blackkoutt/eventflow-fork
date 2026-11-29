@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../helpers/zodFormResolver";
 import {
   EventEntity,
   EventPass,
@@ -112,7 +112,7 @@ const EventReservationDialog = forwardRef<HTMLDialogElement, EventReservationDia
     };
 
     const methods = useForm<ReservationRequest>({
-      resolver: zodResolver(ReservationSchema),
+      resolver: zodFormResolver(ReservationSchema),
     });
     const { handleSubmit, formState, watch } = methods;
     const { errors, isSubmitting } = formState;
@@ -208,7 +208,7 @@ const EventReservationDialog = forwardRef<HTMLDialogElement, EventReservationDia
                     </div>
                   </div>
                 </div>
-                <div className="self-stretch min-w-[1px] bg-black"></div>
+                <div className="self-stretch min-w-px bg-black"></div>
                 <div className="pl-3 flex flex-col justify-centers items-start gap-1">
                   <SeatTypesLegend seatTypes={seatTypes} />
                   <ReservationTypeSelects

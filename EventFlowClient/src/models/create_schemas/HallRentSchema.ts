@@ -20,10 +20,7 @@ export const HallRentSchema = z
     hallId: z.number().optional(),
 
     additionalServicesIds: z.array(
-      z.number({
-        required_error: "Dodatkowe usługi są wymagane",
-        invalid_type_error: "Niepoprawny typ wartości",
-      })
+      z.number({ error: (issue) => (issue.input === undefined ? "Dodatkowe usługi są wymagane" : "Niepoprawny typ wartości") })
     ),
 
     startDate: z

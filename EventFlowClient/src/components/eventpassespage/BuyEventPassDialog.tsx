@@ -96,7 +96,7 @@ const BuyEventPassDialog = forwardRef<HTMLDialogElement, BuyEventPassDialogProps
                   </div>
                 </div>
                 <div className="flex flex-col gap-3 w-full">
-                  <div className="bg-textPrimary w-full h-[1px]"></div>
+                  <div className="bg-textPrimary w-full h-px"></div>
                   <div className="self-end flex flex-col gap-1">
                     <LabelText
                       fontSize={20}
@@ -120,7 +120,7 @@ const BuyEventPassDialog = forwardRef<HTMLDialogElement, BuyEventPassDialogProps
                       gap={10}
                     />
                   </div>
-                  <div className="bg-textPrimary w-full h-[1px]"></div>
+                  <div className="bg-textPrimary w-full h-px"></div>
                 </div>
 
                 <div className="flex flex-row justify-center items-center gap-2">

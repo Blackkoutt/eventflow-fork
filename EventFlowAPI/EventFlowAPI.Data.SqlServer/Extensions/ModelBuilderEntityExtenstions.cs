@@ -1,5 +1,6 @@
 ﻿using EventFlowAPI.DB.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace EventFlowAPI.Data.SqlServer.Extensions
 {
@@ -31,6 +32,10 @@ namespace EventFlowAPI.Data.SqlServer.Extensions
             modelBuilder.Entity<User>().HasKey(x => x.Id);
         }
 
+        private static readonly ValueConverter<float, decimal> StageDimensionConverter = new(
+            value => Math.Round((decimal)value, 2),
+            value => (float)value);
+
         public static void AddEntitiesConstraints(this ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasIndex(x => x.Email).IsUnique();
@@ -44,6 +49,9 @@ namespace EventFlowAPI.Data.SqlServer.Extensions
 
             modelBuilder.HasSequence<int>("FestivalIdSequence").StartsAt(4);
             modelBuilder.Entity<Festival>().Property(x => x.Id).UseSequence("FestivalIdSequence");
+
+            modelBuilder.Entity<Hall>().Property(x => x.StageLength).HasConversion(StageDimensionConverter);
+            modelBuilder.Entity<Hall>().Property(x => x.StageWidth).HasConversion(StageDimensionConverter);
 
             
             /*modelBuilder.Entity<Hall>()

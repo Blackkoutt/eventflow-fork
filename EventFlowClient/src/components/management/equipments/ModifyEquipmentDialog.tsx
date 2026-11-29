@@ -7,7 +7,7 @@ import { ApiEndpoint } from "../../../helpers/enums/ApiEndpointEnum";
 import { HTTPStatusCode } from "../../../helpers/enums/HTTPStatusCode";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 import { toast } from "react-toastify";
 import {
@@ -46,7 +46,7 @@ const ModifyEquipmentDialog = forwardRef<HTMLDialogElement, ModifyEquipmentDialo
     const [actionPerformed, setActionPerformed] = useState(false);
 
     const methods = useForm<EquipmentUpdateRequest>({
-      resolver: zodResolver(EquipmentUpdateSchema),
+      resolver: zodFormResolver(EquipmentUpdateSchema),
       defaultValues: {
         description: item?.description ?? null,
       },

@@ -14,7 +14,7 @@ const SeatTypesLegend = ({ seatTypes }: SeatTypesLegendProps) => {
         {seatTypes.map((type, index) => (
           <div key={index} className="flex flex-row justify-start items-center gap-2">
             <div
-              className="py-[2px] px-[6px] border-[1px]"
+              className="py-[2px] px-[6px] border"
               style={{ borderColor: type.seatColor, color: type.seatColor }}
             >
               <FontAwesomeIcon fontSize={12} icon={faCouch} />

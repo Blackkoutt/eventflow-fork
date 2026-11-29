@@ -54,9 +54,9 @@ const EventPassesPage = () => {
               alt="Przykład karnetu"
             />
             {lowestPrice && (
-              <div className="z-30 bg-gradient-to-r from-[#B35EBB] via-[#9781FD] to-[#87C3FF] w-fit p-[5px] shadow-xl -translate-y-3">
+              <div className="z-30 bg-linear-to-r from-[#B35EBB] via-[#9781FD] to-[#87C3FF] w-fit p-[5px] shadow-xl -translate-y-3">
                 <div className="z-30 bg-white w-fit p-[2px] ">
-                  <div className="w-fit text-shadow bg-gradient-to-r rounded-md from-[#B35EBB] via-[#9781FD] to-[#87C3FF] text-white z-30 p-2 font-semibold text-[18px]">
+                  <div className="w-fit text-shadow bg-linear-to-r rounded-md from-[#B35EBB] via-[#9781FD] to-[#87C3FF] text-white z-30 p-2 font-semibold text-[18px]">
                     JUŻ OD {lowestPrice} PLN
                   </div>
                 </div>

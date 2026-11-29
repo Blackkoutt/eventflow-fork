@@ -6,18 +6,12 @@ import { MaxFileSizeAndTypeValidatorNotRequired } from "../validators/MaxFileSiz
 export const EventUpdateSchema = z
   .object({
     name: z
-      .string({
-        required_error: "Nazwa jest wymagana",
-        invalid_type_error: "Niepoprawny typ wartości",
-      })
+      .string({ error: (issue) => (issue.input === undefined ? "Nazwa jest wymagana" : "Niepoprawny typ wartości") })
       .min(2, "Nazwa powinna zawierać przynajmniej 2 znaki")
       .max(60, "Nazwa powinna zawierać maksymalnie 60 znaków"),
 
     shortDescription: z
-      .string({
-        required_error: "Nazwa jest wymagana",
-        invalid_type_error: "Niepoprawny typ wartości",
-      })
+      .string({ error: (issue) => (issue.input === undefined ? "Nazwa jest wymagana" : "Niepoprawny typ wartości") })
       .min(2, "Nazwa powinna zawierać przynajmniej 2 znaki")
       .max(300, "Nazwa powinna zawierać maksymalnie 300 znaków"),
 
@@ -41,10 +35,7 @@ export const EventUpdateSchema = z
         return Number(value);
       },
       z
-        .number({
-          required_error: "Kategoria jest wymagana",
-          invalid_type_error: "Kategoria jest wymagana",
-        })
+        .number({ error: "Kategoria jest wymagana" })
         .refine((val) => val >= 1 && val < Number.MAX_VALUE, "Id kategorii musi być większe od 0.")
     ),
 
@@ -56,10 +47,7 @@ export const EventUpdateSchema = z
         return Number(value);
       },
       z
-        .number({
-          required_error: "Sala jest wymagana",
-          invalid_type_error: "Sala jest wymagana",
-        })
+        .number({ error: "Sala jest wymagana" })
         .refine((val) => val >= 1 && val < Number.MAX_VALUE, "Id sali musi być większe od 0.")
     ),
 

@@ -35,11 +35,11 @@ const UserAccordion = () => {
           e.stopPropagation;
           setTrigger(false);
         }}
-        className={`accordion-content absolute w-full top-[100%] left-0 mt-2 shadow-xl flex flex-col bg-white px-1 rounded-lg ${contentClass}`}
+        className={`accordion-content absolute w-full top-full left-0 mt-2 shadow-xl flex flex-col bg-white px-1 rounded-lg ${contentClass}`}
       >
-        <div className="flex flex-col px-2 z-[999]">
+        <div className="flex flex-col px-2 z-999">
           <Link to="/profile">
-            <div className="flex flex-row w-full justify-start items-center gap-4 pt-3 pl-2 pb-4 mt-2 cursor-pointer rounded-sm hover:bg-[#efdaff] border-b-[1px] border-dashed border-primaryPurple">
+            <div className="flex flex-row w-full justify-start items-center gap-4 pt-3 pl-2 pb-4 mt-2 cursor-pointer rounded-sm hover:bg-[#efdaff] border-b border-dashed border-primaryPurple">
               <FontAwesomeIcon icon={faUser} fontSize={22} color="#7B2CBF" />
               <p className="text-[17px] text-textPrimary">Profil</p>
             </div>
@@ -47,7 +47,7 @@ const UserAccordion = () => {
 
           {isUserInRole(currentUser, Roles.Admin) ? (
             <Link to="/management">
-              <div className="flex flex-row w-full justify-start items-center gap-4 py-4 pl-2 cursor-pointer border-b-[1px] border-dashed border-primaryPurple rounded-sm hover:bg-[#efdaff]">
+              <div className="flex flex-row w-full justify-start items-center gap-4 py-4 pl-2 cursor-pointer border-b border-dashed border-primaryPurple rounded-sm hover:bg-[#efdaff]">
                 <FontAwesomeIcon icon={faBriefcase} fontSize={22} color="#7B2CBF" />
                 <p className="text-[17px] text-textPrimary">Zarządzaj</p>
               </div>

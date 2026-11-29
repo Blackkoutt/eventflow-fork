@@ -5,7 +5,7 @@ import tickets from "../../assets/tickets.png";
 const EventPassCTA = () => {
   return (
     <div
-      className="w-full overflow-visible rounded-[35px] bg-gradient-to-r from-[#B35EBB] via-[#9781FD] to-[#87C3FF]
+      className="w-full overflow-visible rounded-[35px] bg-linear-to-r from-[#B35EBB] via-[#9781FD] to-[#87C3FF]
   translate-y-24 mt-24
   py-6 px-[50px] flex flex-row justify-center items-center gap-[74px] max-h-[190px]"
     >

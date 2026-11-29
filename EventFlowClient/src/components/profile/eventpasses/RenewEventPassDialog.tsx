@@ -17,7 +17,7 @@ import {
   EventPassUpdateRequest,
   EventPassUpdateSchema,
 } from "../../../models/update_schemas/EventPassUpdateSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../../helpers/zodFormResolver";
 import FormButton from "../../common/forms/FormButton";
 
 interface RenewEventPassDialogProps {
@@ -44,7 +44,7 @@ const RenewEventPassDialog = forwardRef<HTMLDialogElement, RenewEventPassDialogP
     const [selectedPassType, setSelectedPassType] = useState<EventPassType>();
 
     const methods = useForm<EventPassUpdateRequest>({
-      resolver: zodResolver(EventPassUpdateSchema),
+      resolver: zodFormResolver(EventPassUpdateSchema),
     });
     const { handleSubmit, formState, watch } = methods;
     const { errors, isSubmitting } = formState;
@@ -167,7 +167,7 @@ const RenewEventPassDialog = forwardRef<HTMLDialogElement, RenewEventPassDialogP
                     </div>
                   </div>
                 </div>
-                <div className="bg-[#4c4c4c] h-[1px] w-full"></div>
+                <div className="bg-[#4c4c4c] h-px w-full"></div>
                 <div>
                   <FormProvider {...methods}>
                     <form
@@ -185,7 +185,7 @@ const RenewEventPassDialog = forwardRef<HTMLDialogElement, RenewEventPassDialogP
                           error={errors.passTypeId}
                         />
                       </div>
-                      <div className="bg-[#4c4c4c] h-[1px] w-full"></div>
+                      <div className="bg-[#4c4c4c] h-px w-full"></div>
                       <div className="flex flex-col justify-center items-center gap-2">
                         <p className="text-textPrimary text-base text-center">
                           Nowy karnet po przedłużeniu:
@@ -258,7 +258,7 @@ const RenewEventPassDialog = forwardRef<HTMLDialogElement, RenewEventPassDialogP
                           </div>
                         </div>
                       </div>
-                      <div className="bg-[#4c4c4c] h-[1px] w-full"></div>
+                      <div className="bg-[#4c4c4c] h-px w-full"></div>
 
                       <div className="flex flex-row justify-center items-center gap-2">
                         <Button

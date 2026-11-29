@@ -1,7 +1,7 @@
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import Checkbox from "../../components/common/Checkbox";
 import DatePicker from "../../components/common/forms/DatePicker";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodFormResolver } from "../../helpers/zodFormResolver";
 import FormButton from "../../components/common/forms/FormButton";
 import { StatisticsRequest, statisticsSchema } from "../../models/create_schemas/StatisticsSchema";
 import { useEffect } from "react";
@@ -21,7 +21,7 @@ const StatsManagement = () => {
   const { data: stats, get: getStats } = useApi<Statistics>(ApiEndpoint.Stats);
 
   const methods = useForm<StatisticsRequest>({
-    resolver: zodResolver(statisticsSchema),
+    resolver: zodFormResolver(statisticsSchema),
     defaultValues: {
       includeStatisticsAboutHallRent: false,
       includeStatisticsAboutEvent: false,

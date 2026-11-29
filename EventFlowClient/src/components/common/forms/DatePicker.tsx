@@ -202,7 +202,7 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
                     {gridCells.map((day, index) => (
                       <div
                         key={index}
-                        className="p-[10px] border-[1px] border-[#ddd] text-center"
+                        className="p-[10px] border border-[#ddd] text-center"
                         style={{
                           cursor: day ? "pointer" : "default",
                           backgroundColor: day
@@ -232,7 +232,7 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
                       >
                         {Array.from({ length: 24 }, (_, hour) => (
                           <div
-                            className="p-[10px] border-[#ddd] border-[1px] text-center hover:cursor-pointer"
+                            className="p-[10px] border-[#ddd] border text-center hover:cursor-pointer"
                             style={{
                               backgroundColor:
                                 selectedHour === `${hour.toString().padStart(2, "0")}`
@@ -254,7 +254,7 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
                       >
                         {Array.from({ length: 60 }, (_, min) => (
                           <div
-                            className="p-[10px] border-[#ddd] border-[1px] text-center hover:cursor-pointer"
+                            className="p-[10px] border-[#ddd] border text-center hover:cursor-pointer"
                             key={min}
                             style={{
                               backgroundColor:

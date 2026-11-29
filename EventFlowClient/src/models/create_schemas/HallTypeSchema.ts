@@ -3,10 +3,7 @@ import { MaxFileSizeAndTypeValidatorNotRequired } from "../validators/MaxFileSiz
 
 export const HallTypeSchema = z.object({
   name: z
-    .string({
-      required_error: "Nazwa jest wymagana",
-      invalid_type_error: "Niepoprawny typ wartości",
-    })
+    .string({ error: (issue) => (issue.input === undefined ? "Nazwa jest wymagana" : "Niepoprawny typ wartości") })
     .min(2, "Nazwa powinna zawierać przynajmniej 2 znaki.")
     .max(30, "Nazwa powinna zawierać maksymalnie 30 znaków."),
 
@@ -23,10 +20,7 @@ export const HallTypeSchema = z.object({
     }, "Opis zawierać od 2 do 600 znaków."),
 
   equipmentIds: z.array(
-    z.number({
-      required_error: "Wyposażenie jest wymagane",
-      invalid_type_error: "Niepoprawny typ wartości",
-    })
+    z.number({ error: (issue) => (issue.input === undefined ? "Wyposażenie jest wymagane" : "Niepoprawny typ wartości") })
   ),
 
   hallTypePhoto: MaxFileSizeAndTypeValidatorNotRequired(10, ["image/jpeg"]).nullish(),

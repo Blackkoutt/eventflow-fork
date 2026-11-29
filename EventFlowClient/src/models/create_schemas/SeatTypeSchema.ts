@@ -2,10 +2,7 @@ import { z } from "zod";
 
 export const SeatTypeSchema = z.object({
   name: z
-    .string({
-      required_error: "Nazwa jest wymagana",
-      invalid_type_error: "Niepoprawny typ wartości",
-    })
+    .string({ error: (issue) => (issue.input === undefined ? "Nazwa jest wymagana" : "Niepoprawny typ wartości") })
     .min(2, "Nazwa powinna zawierać przynajmniej 2 znaki")
     .max(30, "Nazwa powinna zawierać maksymalnie 30 znaków"),
 
@@ -22,10 +19,7 @@ export const SeatTypeSchema = z.object({
     }, "Opis zawierać od 2 do 400 znaków."),
 
   seatColor: z
-    .string({
-      required_error: "Kolor typu miejsca jest wymagany",
-      invalid_type_error: "Niepoprawny typ wartości",
-    })
+    .string({ error: (issue) => (issue.input === undefined ? "Kolor typu miejsca jest wymagany" : "Niepoprawny typ wartości") })
     .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/, {
       message: "Kolor musi być w formacie HEX",
     }),
@@ -38,10 +32,7 @@ export const SeatTypeSchema = z.object({
       return Number(value);
     },
     z
-      .number({
-        required_error: "Procent dodatkowej opłaty jest wymagany",
-        invalid_type_error: "Procent dodatkowej opłaty jest wymagany",
-      })
+      .number({ error: "Procent dodatkowej opłaty jest wymagany" })
       .refine(
         (val) => val >= 0 && val < 100,
         "Procent dodatkowej opłaty powinien być z przedziału (0-100) %."

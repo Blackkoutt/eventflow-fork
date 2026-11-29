@@ -4,9 +4,7 @@ export const SeatSchema = z.object({
   seatNr: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        invalid_type_error: "Nr miejsca musi być liczbą",
-      })
+      .number({ error: "Nr miejsca musi być liczbą" })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {
@@ -19,9 +17,7 @@ export const SeatSchema = z.object({
   row: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        invalid_type_error: "Nr wiersza musi być liczbą",
-      })
+      .number({ error: "Nr wiersza musi być liczbą" })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {
@@ -34,9 +30,7 @@ export const SeatSchema = z.object({
   gridRow: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        invalid_type_error: "Nr wiersza siatki musi być liczbą",
-      })
+      .number({ error: "Nr wiersza siatki musi być liczbą" })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {
@@ -49,9 +43,7 @@ export const SeatSchema = z.object({
   column: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        invalid_type_error: "Nr kolumny musi być liczbą",
-      })
+      .number({ error: "Nr kolumny musi być liczbą" })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {
@@ -64,9 +56,7 @@ export const SeatSchema = z.object({
   gridColumn: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        invalid_type_error: "Nr kolumny siatki musi być liczbą",
-      })
+      .number({ error: "Nr kolumny siatki musi być liczbą" })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {
@@ -79,9 +69,7 @@ export const SeatSchema = z.object({
   seatTypeId: z.preprocess(
     (value) => (value !== "" && value !== null ? Number(value) : 0),
     z
-      .number({
-        invalid_type_error: "ID typu miejsca musi być liczbą",
-      })
+      .number({ error: "ID typu miejsca musi być liczbą" })
       .transform((val) => (val === 0 ? null : val))
       .refine((val) => {
         if (val !== 0 && val !== null && val != undefined) {

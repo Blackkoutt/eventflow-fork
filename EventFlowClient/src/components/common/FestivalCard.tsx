@@ -45,7 +45,7 @@ const FestivalCard = ({ festival }: FestivalCardProps) => {
             })}
           </div>
         </div>
-        <div className="w-full h-[1px] bg-black"></div>
+        <div className="w-full h-px bg-black"></div>
         <div className="flex flex-col justify-start items-start">
           <p className="text-textPrimary">{festival.shortDescription}</p>
           {/* link to festival id*/}
