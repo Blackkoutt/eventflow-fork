@@ -24,7 +24,9 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<IReadOnlyList<Partner>> GetByKindAsync(PartnerKind kind)
-            => ToListAsync(Table.Where(p => p.Kind == kind));
+        {
+            return ToListAsync(Table.Where(p => p.Kind == kind));
+        }
 
         public Task<IReadOnlyList<Partner>> GetActiveByIdsAsync(PartnerKind kind, IEnumerable<int> ids)
         {
@@ -33,10 +35,14 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<bool> ActiveNameExistsAsync(PartnerKind? kind, string name, int? excludedId = null)
-            => Table.AnyAsync(p => p.Id != excludedId && p.Kind == kind && !p.IsDeleted && p.Name.ToLower() == name.ToLower());
+        {
+            return Table.AnyAsync(p => p.Id != excludedId && p.Kind == kind && !p.IsDeleted && p.Name.ToLower() == name.ToLower());
+        }
 
         public Task<bool> IsUsedAsync(int id)
-            => _context.Festival_Partner.AnyAsync(fp => fp.PartnerId == id);
+        {
+            return _context.Festival_Partner.AnyAsync(fp => fp.PartnerId == id);
+        }
 
         public async Task<IReadOnlyList<(string Name, int FestivalCount)>> CountFestivalsAsync(PartnerKind kind, IEnumerable<int> festivalIds)
         {

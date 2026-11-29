@@ -11,12 +11,17 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
     public sealed class SeatTypeRepository(APIContext context) : EntityRepository<SeatType>(context), ISeatTypeRepository
     {
         public Task<IReadOnlyList<SeatType>> GetPageAsync(SeatTypeQuery query)
-            => ToListAsync(Table.Where(st => !st.IsDeleted)
-                                .ByName(query)
-                                .SortBy(query.SortBy, query.SortDirection)
-                                .GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(Table.Where(st => !st.IsDeleted)
+                                    .ByName(query)
+                                    .SortBy(query.SortBy, query.SortDirection)
+                                    .GetPage(query.PageNumber, query.PageSize));
+        }
 
-        public Task<IReadOnlyList<SeatType>> GetAllAsync() => ToListAsync(Table);
+        public Task<IReadOnlyList<SeatType>> GetAllAsync()
+        {
+            return ToListAsync(Table);
+        }
 
         public Task<IReadOnlyList<SeatType>> GetByIdsAsync(IEnumerable<int> ids)
         {
@@ -25,10 +30,14 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         }
 
         public Task<bool> ActiveNameOrColorExistsAsync(string name, string seatColor, int? excludedId = null)
-            => Table.AnyAsync(st => st.Id != excludedId && !st.IsDeleted &&
-                                    (st.Name.ToLower() == name.ToLower() || st.SeatColor == seatColor));
+        {
+            return Table.AnyAsync(st => st.Id != excludedId && !st.IsDeleted &&
+                                        (st.Name.ToLower() == name.ToLower() || st.SeatColor == seatColor));
+        }
 
         public Task<bool> IsUsedAsync(int id)
-            => _context.Seat.AnyAsync(s => s.SeatTypeId == id);
+        {
+            return _context.Seat.AnyAsync(s => s.SeatTypeId == id);
+        }
     }
 }

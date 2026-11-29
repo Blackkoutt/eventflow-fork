@@ -9,11 +9,26 @@ namespace EventFlowAPI.Data.SqlServer.Repositories.BaseRepositories
         protected readonly APIContext _context = context;
         protected DbSet<T> Table => _context.Set<T>();
 
-        public virtual async Task<T?> GetByIdAsync(int id) => await Table.FindAsync(id);
-        public async Task AddAsync(T entity) => await Table.AddAsync(entity);
-        public void Update(T entity) => Table.Update(entity);
-        public void Delete(T entity) => Table.Remove(entity);
+        public virtual async Task<T?> GetByIdAsync(int id)
+        {
+            return await Table.FindAsync(id);
+        }
+        public async Task AddAsync(T entity)
+        {
+            await Table.AddAsync(entity);
+        }
+        public void Update(T entity)
+        {
+            Table.Update(entity);
+        }
+        public void Delete(T entity)
+        {
+            Table.Remove(entity);
+        }
 
-        protected static async Task<IReadOnlyList<T>> ToListAsync(IQueryable<T> query) => await query.ToListAsync();
+        protected static async Task<IReadOnlyList<T>> ToListAsync(IQueryable<T> query)
+        {
+            return await query.ToListAsync();
+        }
     }
 }
