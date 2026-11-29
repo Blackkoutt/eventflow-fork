@@ -235,6 +235,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
             var canvasBorderOptions = _hallSeatsConfig.CanvasBorderPrintingOptions;
             canvas.DrawRectangle(canvasBorderOptions);
         }
+
         private void DrawStage(Image<Rgba32> canvas, Hall hallDetails)
         {
             var stageOptions = _hallSeatsConfig.GetStageRectanglePrintingOptions(hallDetails.StageWidth, hallDetails.StageLength, (float)hallDetails.TotalWidth, (float)hallDetails.TotalLength);
@@ -262,6 +263,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
 
             _hallSeatsConfig.SetSeatCursorAfterPrintRowNumber();
         }
+
         private void DrawSeatColNumber(Image<Rgba32> canvas)
         {
             _hallSeatsConfig.SetSeatCursorToPrintColNumber();
@@ -294,6 +296,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
             var seatNumberOptions = _hallSeatsConfig.GetSeatNumberPrintingOptions(seat.SeatNr);
             canvas.DrawText(seat.SeatNr.ToString(), seatNumberOptions);
         }
+
         private void DrawNonActiveSeat(Image<Rgba32> canvas)
         {
             var nonActiveSeatOptions = _hallSeatsConfig.NonActiveSeatRectanglePrintingOptions;
@@ -375,6 +378,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
                 canvas.DrawText($"- aktywne miejsce typu {seatType.Name}", legendItemOptions);
             }
         }
+
         private void DrawWatermark(Image<Rgba32> canvas, Image logo)
         {
             _hallSeatsConfig.CreateWatermark();

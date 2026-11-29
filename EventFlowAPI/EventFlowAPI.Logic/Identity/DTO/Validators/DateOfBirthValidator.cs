@@ -9,6 +9,7 @@ namespace EventFlowAPI.Logic.Identity.DTO.Validators
         {
             this.minBirthDate = minBirthDate;
         }
+
         protected sealed override ValidationResult? IsValid(object? value, ValidationContext validationContext)
         {
             if (value is DateTime dateOfBirth)

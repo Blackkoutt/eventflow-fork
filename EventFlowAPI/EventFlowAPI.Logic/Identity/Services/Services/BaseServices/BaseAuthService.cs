@@ -37,6 +37,7 @@ namespace EventFlowAPI.Logic.Identity.Services.Services.BaseServices
 
             return Result<string>.Success(userId);
         }
+
         public IList<string>? GetRolesForCurrentUser(User user)
         {
             return new List<string> { user.Role.ToString() };

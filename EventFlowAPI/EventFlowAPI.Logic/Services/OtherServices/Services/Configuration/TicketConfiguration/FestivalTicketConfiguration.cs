@@ -156,6 +156,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.Ticke
             }
             return false;
         }
+
         protected override string GetTitle(Festival entity) => entity.Name.ToUpper();
         public int GetReverseTicketCount(int reservationsCount) => reservationsCount / tabsCount + 1;
         public string GetEventInfo(Event eventEntity)
@@ -164,6 +165,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services.Configuration.Ticke
                    $"{eventEntity.StartDate.ToString(DateFormat.DateTime)}, " +
                    $"Sala {eventEntity.Hall.HallNr}";
         }
+
         public string GetSeatsString(Reservation reservation)
         {
             return $"Miejsca: {string.Join(",", reservation.Seats.Select(s => s.SeatNr))}";

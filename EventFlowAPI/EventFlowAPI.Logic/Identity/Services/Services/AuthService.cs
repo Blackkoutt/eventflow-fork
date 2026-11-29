@@ -56,6 +56,7 @@ namespace EventFlowAPI.Logic.Identity.Services.Services
 
             return Result<UserResponseDto>.Success(responseDto);
         }
+
         private UserResponseDto MapAsDto(User entity)
         {
             var userDto = entity.ToResponse();

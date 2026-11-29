@@ -232,6 +232,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
             return Result<HallRent>.Success(hallRent);
         }
+
         private decimal CalculatePaymentAmount(HallRentRequestDto requestDto, Hall hall, IEnumerable<AdditionalServices> additionalServices)
         {
             var rentDuration = requestDto.EndDate - requestDto.StartDate;

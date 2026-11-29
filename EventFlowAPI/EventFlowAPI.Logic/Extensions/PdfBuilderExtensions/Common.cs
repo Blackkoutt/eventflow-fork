@@ -14,6 +14,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
             .BorderBottom(options.BottomLine.Width, options.BottomLine.Unit)
             .PaddingBottom(options.BottomLine.PadBottom);
         }
+
         public static IContainer AddTopLine(this IContainer container, CommonOptions options)
         {
             return container
@@ -21,11 +22,13 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
             .BorderTop(options.TopLine.Width, options.TopLine.Unit)
             .PaddingTop(options.TopLine.PadBottom);
         }
+
         public static IContainer AddFrame(this IContainer container, CommonOptions options)
         {
             return container
                 .Border(options.BottomLine.Width, options.BottomLine.Unit);
         }
+
         public static void AddTextItem(this ColumnDescriptor column, TextOptions options) 
         {
             column.Item()
@@ -33,6 +36,7 @@ namespace EventFlowAPI.Logic.Extensions.PdfBuilderExtensions
             .Text(options.Text)
             .Style(options.Style);
         }
+
         public static void AddTextItem(this ColumnDescriptor column, LabelValueTextOptions options)
         {
             column.Item()

@@ -22,6 +22,7 @@ namespace EventFlowAPI.Data.SqlServer.Queries
             }
             return query;
         }
+
         public static IQueryable<TEntity> SortBy<TEntity>(this IQueryable<TEntity> query, string? sortBy, SortDirection sortDirection) where TEntity : class
         {
             if (!string.IsNullOrEmpty(sortBy))
@@ -60,6 +61,7 @@ namespace EventFlowAPI.Data.SqlServer.Queries
             }
             return query;
         }
+
         public static IQueryable<TEntity> ByName<TEntity>(this IQueryable<TEntity> queryable, INameableQuery query)
         {
             if (!string.IsNullOrEmpty(query.Name)) queryable = queryable.Where(e => ((INameableEntity)e!).Name.ToLower().Contains(query.Name.ToLower()));
@@ -108,6 +110,7 @@ namespace EventFlowAPI.Data.SqlServer.Queries
             queryable = queryable.SortBy(query.SortBy, query.SortDirection);
             return queryable;
         }
+
         public static IQueryable<Festival> ByQuery(this IQueryable<Festival> queryable, FestivalQuery query)
         {
             queryable = queryable.ByStatus(query.Status);

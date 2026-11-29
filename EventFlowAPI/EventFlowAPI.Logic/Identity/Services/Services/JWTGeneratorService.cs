@@ -37,6 +37,7 @@ namespace EventFlowAPI.Logic.Identity.Services.Services
 
             return new SigningCredentials(secret, SecurityAlgorithms.HmacSha256);
         }
+
         private List<Claim> GetClaimsForUser(User user, IList<string>? roles) 
         {
             var claims = new List<Claim>

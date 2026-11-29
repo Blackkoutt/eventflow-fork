@@ -11,6 +11,7 @@ namespace EventFlowAPI.Logic.Services.OtherServices.Services
         {
             return await _unitOfWork.HallRents.HasCollisionAsync(hallId, startDate, endDate, hallRentId);
         }
+
         public async Task<bool> CheckTimeCollisionsWithEvents(int hallId, DateTime startDate, DateTime endDate, int? eventId = null)
         {
             return await _unitOfWork.Events.HasCollisionAsync(hallId, startDate, endDate, eventId);

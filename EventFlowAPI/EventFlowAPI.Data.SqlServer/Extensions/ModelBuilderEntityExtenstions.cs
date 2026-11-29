@@ -30,6 +30,7 @@ namespace EventFlowAPI.Data.SqlServer.Extensions
             modelBuilder.Entity<Reservation_Seat>().HasKey(x => new { x.ReservationId, x.SeatId });
             modelBuilder.Entity<User>().HasKey(x => x.Id);
         }
+
         public static void AddEntitiesConstraints(this ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasIndex(x => x.Email).IsUnique();

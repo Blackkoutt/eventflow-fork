@@ -64,6 +64,7 @@ namespace EventFlowAPI.Extensions
                 await pdfbuilder.CreateHallRentPdf(hallRent);
             }
         }
+
         private static Hall GetHall()
         {
             return new Hall
@@ -103,6 +104,7 @@ namespace EventFlowAPI.Extensions
                 Seats = GetSeatList()
             };
         }
+
         private static List<Seat> GetSeatList()
         {
             return new List<Seat>()

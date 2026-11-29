@@ -266,6 +266,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                 if (seatTypes.TryGetValue(seat.SeatTypeId, out var seatType))
                     seat.SeatType = seatType;
             }
+
             // HallView Update
             var eventHallViewFileNameResult = await _fileService.CreateHallViewPDF(hallEntity, rentEntity, null, isUpdate: true);
             if (!eventHallViewFileNameResult.IsSuccessful)
@@ -350,6 +351,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             }
             return Error.None;
         }
+
         private async Task<Error> UpdateReservationsInCauseOfHallUpdate(Hall hallEntity, Hall oldHallEntity)
         {
             var allActiveReservations = await _unitOfWork.Reservations.GetActiveForDefaultHallAsync(hallEntity.DefaultId);
@@ -704,6 +706,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                 return responseDto;
             });
         }
+
         private HallResponseDto MapAsDto(Hall entity)
         {
             var responseDto = entity.ToResponse();

@@ -16,6 +16,7 @@ namespace EventFlowAPI.Logic.Helpers.PdfOptions.PdfSummaryOptions
             AdditionalServices = new(additionalServices);
             _additionalServices = additionalServices;
         }
+
         public AdditionalServicesOptions AdditionalServices { get; private set; }
         public List<AdditionalServices> AdditionalServicesList => _additionalServices;
         public HallRent HallRent => _hallRent;

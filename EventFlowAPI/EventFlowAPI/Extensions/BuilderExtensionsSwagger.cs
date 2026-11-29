@@ -15,6 +15,7 @@ namespace EventFlowAPI.Extensions
                 options.AddSecurityRequirement();
             });
         }
+
         private static void AddSwaggerDocumentation(this SwaggerGenOptions options)
         {
             options.SwaggerDoc("v1", new OpenApiInfo
@@ -40,6 +41,7 @@ namespace EventFlowAPI.Extensions
                 Description = "Wprowadź token JWT w formacie: Bearer {token}"
             });
         }
+
         private static void AddSecurityRequirement(this SwaggerGenOptions options)
         {
 
