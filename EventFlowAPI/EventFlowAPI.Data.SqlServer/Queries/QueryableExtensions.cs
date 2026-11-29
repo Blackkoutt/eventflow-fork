@@ -10,7 +10,6 @@ using System.Reflection;
 
 namespace EventFlowAPI.Data.SqlServer.Queries
 {
-    /// <summary>Filtering, sorting and paging of EF Core queries for the SQL Server repositories.</summary>
     internal static class QueryableExtensions
     {
         public static IQueryable<TEntity> GetPage<TEntity>(this IQueryable<TEntity> query, int? pageNumber, int? pageSize)

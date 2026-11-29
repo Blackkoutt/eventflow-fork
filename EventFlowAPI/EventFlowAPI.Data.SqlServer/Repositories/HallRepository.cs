@@ -10,7 +10,6 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 {
     public sealed class HallRepository(APIContext context) : EntityRepository<Hall>(context), IHallRepository
     {
-        // TODO (block 5): seat reservations are loaded only because services still read Seat.Reservations
         private IQueryable<Hall> WithDetails()
         {
             return Table().Include(h => h.Type)

@@ -18,7 +18,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
 
         public async Task<Result<IEnumerable<PaymentTypeResponseDto>>> GetAllAsync(PaymentTypeQuery query)
         {
-            // Payment types are a fixed list in code, so they are filtered in memory
             IEnumerable<PaymentTypeInfo> records = PaymentTypeCatalogue.All;
 
             if (!string.IsNullOrEmpty(query.Name))

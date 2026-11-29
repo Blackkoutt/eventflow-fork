@@ -2,7 +2,6 @@
 
 namespace EventFlowAPI.DB.Entities
 {
-    // Delete behaviour of both keys is set in the SQL Server model (ModelBuilderRelationExtensions)
     public class Reservation_Seat
     {
         public int ReservationId { get; set; }
