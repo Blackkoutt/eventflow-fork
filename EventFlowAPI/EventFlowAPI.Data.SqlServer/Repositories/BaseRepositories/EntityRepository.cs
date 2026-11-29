@@ -13,14 +13,17 @@ namespace EventFlowAPI.Data.SqlServer.Repositories.BaseRepositories
         {
             return await Table.FindAsync(id);
         }
+
         public async Task AddAsync(T entity)
         {
             await Table.AddAsync(entity);
         }
+
         public void Update(T entity)
         {
             Table.Update(entity);
         }
+
         public void Delete(T entity)
         {
             Table.Remove(entity);
