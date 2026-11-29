@@ -35,6 +35,7 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         {
             await context.Users.AddAsync(user);
         }
+
         public void Update(User user)
         {
             context.Users.Update(user);
