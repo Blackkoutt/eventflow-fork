@@ -53,8 +53,6 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
 
         public async Task<Hall> AddCopyAsync(Hall source)
         {
-            // The copy reuses the loaded object: stop tracking it as the original, then insert it as a new row.
-            // Its type and seat types stay tracked, so they are referenced and not inserted again.
             _context.Entry(source).State = EntityState.Detached;
             source.Id = 0;
             source.Seats = source.Seats.Select(seat => new Seat
