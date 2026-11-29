@@ -1,10 +1,19 @@
-﻿using EventFlowAPI.DB.Entities;
-using EventFlowAPI.Logic.Enums;
+using EventFlowAPI.DB.Entities;
+using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Repositories.Interfaces.BaseInterfaces;
 
 namespace EventFlowAPI.Logic.Repositories.Interfaces
 {
-    public interface IReservationRepository : IGenericRepository<Reservation>
+    public interface IReservationRepository : IEntityRepository<Reservation>
     {
+        Task<IReadOnlyList<Reservation>> GetPageAsync(ReservationQuery query, string? userId = null);
+        Task<IReadOnlyList<Reservation>> GetByGuidAsync(Guid reservationGuid);
+        Task<IReadOnlyList<Reservation>> GetOtherFestivalReservationsAsync(int excludedReservationId, string userId, int festivalId);
+        Task<IReadOnlyList<Reservation>> GetActiveForEventAsync(int eventId);
+        Task<IReadOnlyList<Reservation>> GetActiveForFestivalAsync(int festivalId);
+        Task<IReadOnlyList<Reservation>> GetFinishedForFestivalAsync(int festivalId);
+        Task<IReadOnlyList<Reservation>> GetActiveInHallsAsync(IEnumerable<int> hallIds);
+        Task<IReadOnlyList<Reservation>> GetActiveForDefaultHallAsync(int? defaultHallId);
+        Task<IReadOnlyList<Reservation>> GetActiveForEventPassAsync(int eventPassId);
     }
 }
