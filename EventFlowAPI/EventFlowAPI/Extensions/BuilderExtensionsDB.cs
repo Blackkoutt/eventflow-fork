@@ -29,8 +29,10 @@ namespace EventFlowAPI.Extensions
         }
 
         private static string GetRequiredConnectionString(WebApplicationBuilder builder, string name)
-            => builder.Configuration.GetConnectionString(name)
-               ?? throw new InvalidOperationException($"Missing connection string '{name}'.");
+        {
+            return builder.Configuration.GetConnectionString(name)
+                   ?? throw new InvalidOperationException($"Missing connection string '{name}'.");
+        }
 
         public static void AddLocalFileStorage(this WebApplicationBuilder builder)
         {
