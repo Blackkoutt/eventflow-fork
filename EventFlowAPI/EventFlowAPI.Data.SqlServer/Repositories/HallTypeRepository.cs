@@ -13,18 +13,26 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         private IQueryable<HallType> WithEquipment => Table.Include(ht => ht.Equipments);
 
         public override Task<HallType?> GetByIdAsync(int id)
-            => WithEquipment.FirstOrDefaultAsync(ht => ht.Id == id);
+        {
+            return WithEquipment.FirstOrDefaultAsync(ht => ht.Id == id);
+        }
 
         public Task<IReadOnlyList<HallType>> GetPageAsync(HallTypeQuery query)
-            => ToListAsync(WithEquipment.Where(ht => !ht.IsDeleted)
-                                        .ByName(query)
-                                        .SortBy(query.SortBy, query.SortDirection)
-                                        .GetPage(query.PageNumber, query.PageSize));
+        {
+            return ToListAsync(WithEquipment.Where(ht => !ht.IsDeleted)
+                                            .ByName(query)
+                                            .SortBy(query.SortBy, query.SortDirection)
+                                            .GetPage(query.PageNumber, query.PageSize));
+        }
 
         public Task<bool> ActiveNameExistsAsync(string name, int? excludedId = null)
-            => Table.AnyAsync(ht => ht.Id != excludedId && !ht.IsDeleted && ht.Name.ToLower() == name.ToLower());
+        {
+            return Table.AnyAsync(ht => ht.Id != excludedId && !ht.IsDeleted && ht.Name.ToLower() == name.ToLower());
+        }
 
         public Task<bool> IsUsedAsync(int id)
-            => _context.Hall.AnyAsync(h => h.HallTypeId == id);
+        {
+            return _context.Hall.AnyAsync(h => h.HallTypeId == id);
+        }
     }
 }
