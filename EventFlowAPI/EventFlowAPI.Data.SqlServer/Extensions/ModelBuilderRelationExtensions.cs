@@ -22,7 +22,9 @@ namespace EventFlowAPI.Data.SqlServer.Extensions
             modelBuilder.Entity<Reservation>()
                 .HasMany(e => e.Seats)
                 .WithMany(e => e.Reservations)
-                .UsingEntity<Reservation_Seat>();
+                .UsingEntity<Reservation_Seat>(
+                    right => right.HasOne(x => x.Seat).WithMany().HasForeignKey(x => x.SeatId).OnDelete(DeleteBehavior.NoAction),
+                    left => left.HasOne(x => x.Reservation).WithMany().HasForeignKey(x => x.ReservationId).OnDelete(DeleteBehavior.NoAction));
 
             modelBuilder.Entity<HallType>()
                 .HasMany(e => e.Equipments)

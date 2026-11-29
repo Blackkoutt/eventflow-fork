@@ -1,6 +1,5 @@
 ﻿using EventFlowAPI.Logic.Helpers.PdfOptions.PdfCommonOptions;
 using EventFlowAPI.Logic.Helpers.PdfOptions.PdfTextOptions;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 

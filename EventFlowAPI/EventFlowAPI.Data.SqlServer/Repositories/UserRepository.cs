@@ -1,6 +1,6 @@
 ﻿using EventFlowAPI.Data.SqlServer.Context;
 using EventFlowAPI.DB.Entities;
-using EventFlowAPI.Logic.Extensions;
+using EventFlowAPI.Data.SqlServer.Queries;
 using EventFlowAPI.Logic.Query.Abstract;
 using EventFlowAPI.Logic.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -27,14 +27,15 @@ namespace EventFlowAPI.Data.SqlServer.Repositories
         public async Task<IReadOnlyList<User>> GetPageAsync(QueryObject query)
         {
             return await context.Users.SortBy(query.SortBy, query.SortDirection)
-                                      .GetPage(query.PageNumber, query.PageSize)
-                                      .ToListAsync();
+                                .GetPage(query.PageNumber, query.PageSize)
+                                .ToListAsync();
         }
 
         public async Task AddAsync(User user)
         {
             await context.Users.AddAsync(user);
         }
+
         public void Update(User user)
         {
             context.Users.Update(user);

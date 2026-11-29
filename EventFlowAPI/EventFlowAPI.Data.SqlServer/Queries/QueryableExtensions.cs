@@ -8,9 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace EventFlowAPI.Logic.Extensions
+namespace EventFlowAPI.Data.SqlServer.Queries
 {
-    public static class QueryableExtensions
+    /// <summary>Filtering, sorting and paging of EF Core queries for the SQL Server repositories.</summary>
+    internal static class QueryableExtensions
     {
         public static IQueryable<TEntity> GetPage<TEntity>(this IQueryable<TEntity> query, int? pageNumber, int? pageSize)
         {

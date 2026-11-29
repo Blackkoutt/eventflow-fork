@@ -51,24 +51,24 @@ namespace EventFlowAPI.Data.SqlServer
         }
 
         public IUserRepository Users { get { return _users; } }
-        public IAdditionalServicesRepository AdditionalServices => _additionalServices;
-        public IEquipmentRepository Equipments => _equipments;
-        public IEventCategoryRepository EventCategories => _eventCategories;
-        public IEventPassTypeRepository EventPassTypes => _eventPassTypes;
-        public IHallTypeRepository HallTypes => _hallTypes;
-        public ISeatTypeRepository SeatTypes => _seatTypes;
-        public ITicketTypeRepository TicketTypes => _ticketTypes;
-        public IPartnerRepository Partners => _partners;
-        public INewsRepository News => _news;
-        public IFAQRepository FAQs => _faqs;
-        public IHallRepository Halls => _halls;
-        public ISeatRepository Seats => _seats;
-        public IEventRepository Events => _events;
-        public IFestivalRepository Festivals => _festivals;
-        public ITicketRepository Tickets => _tickets;
-        public IReservationRepository Reservations => _reservations;
-        public IEventPassRepository EventPasses => _eventPasses;
-        public IHallRentRepository HallRents => _hallRents;
+        public IAdditionalServicesRepository AdditionalServices { get { return _additionalServices; } }
+        public IEquipmentRepository Equipments { get { return _equipments; } }
+        public IEventCategoryRepository EventCategories { get { return _eventCategories; } }
+        public IEventPassTypeRepository EventPassTypes { get { return _eventPassTypes; } }
+        public IHallTypeRepository HallTypes { get { return _hallTypes; } }
+        public ISeatTypeRepository SeatTypes { get { return _seatTypes; } }
+        public ITicketTypeRepository TicketTypes { get { return _ticketTypes; } }
+        public IPartnerRepository Partners { get { return _partners; } }
+        public INewsRepository News { get { return _news; } }
+        public IFAQRepository FAQs { get { return _faqs; } }
+        public IHallRepository Halls { get { return _halls; } }
+        public ISeatRepository Seats { get { return _seats; } }
+        public IEventRepository Events { get { return _events; } }
+        public IFestivalRepository Festivals { get { return _festivals; } }
+        public ITicketRepository Tickets { get { return _tickets; } }
+        public IReservationRepository Reservations { get { return _reservations; } }
+        public IEventPassRepository EventPasses { get { return _eventPasses; } }
+        public IHallRentRepository HallRents { get { return _hallRents; } }
 
         private readonly IAdditionalServicesRepository _additionalServices;
         private readonly IEquipmentRepository _equipments;
