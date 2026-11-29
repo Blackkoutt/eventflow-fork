@@ -232,8 +232,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                                    eventsToDelete.Select(e => e.Id),
                                    festivalsToDelete.Select(f => f.Id));
 
-            // TODO (block 5): ticket.Reservations is filled only when the reservations were loaded earlier in the request
-
             foreach (var ticket in tickets)
             {
                 if (ticket.Reservations.Any())
