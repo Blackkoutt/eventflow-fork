@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EventFlowAPI\EventFlowAPI.csproj" />
+    <ProjectReference Include="..\EventFlowAPI.ServiceDefaults\EventFlowAPI.ServiceDefaults.csproj" IsAspireProjectResource="false" />
   </ItemGroup>
 
 </Project>
