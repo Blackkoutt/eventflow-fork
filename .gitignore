@@ -19,3 +19,8 @@ EventFlowAPI/EventFlowAPI.Tests/bin/
 EventFlowAPI/EventFlowAPI.Tests/obj/
 EventFlowAPI/EventFlowAPI.Tests/TestResults/
 *.received.*
+# Aspire projects build output
+EventFlowAPI/EventFlowAPI.AppHost/bin/
+EventFlowAPI/EventFlowAPI.AppHost/obj/
+EventFlowAPI/EventFlowAPI.ServiceDefaults/bin/
+EventFlowAPI/EventFlowAPI.ServiceDefaults/obj/
