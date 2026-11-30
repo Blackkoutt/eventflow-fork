@@ -1,9 +1,10 @@
+using EventFlowAPI.AppHost.Configuration;
+using Microsoft.Extensions.Hosting;
+
 namespace EventFlowAPI.AppHost.Extensions
 {
     internal static class DatabaseExtensions
     {
-        private const int DbGatePort = 3000;
-
         internal static IResourceBuilder<SqlServerDatabaseResource> AddSqlServerContainer(this IDistributedApplicationBuilder builder)
         {
             var sqlServer = builder.AddSqlServer("sqlserver")
@@ -36,8 +37,10 @@ namespace EventFlowAPI.AppHost.Extensions
 
         private static IResourceBuilder<DbGateContainerResource> ConfigureDbGate(this IResourceBuilder<DbGateContainerResource> dbGate)
         {
+            var options = dbGate.ApplicationBuilder.Configuration.GetConfiguration<DbGateOptions>(DbGateOptions.Section);
+
             return dbGate
-                .WithHostPort(DbGatePort)
+                .WithHostPort(options.Port)
                 .WithLifetime(ContainerLifetime.Persistent);
         }
     }
