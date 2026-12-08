@@ -1,6 +1,7 @@
 ﻿using EventFlowAPI.Data.SqlServer;
 using EventFlowAPI.Enums;
 using EventFlowAPI.Logic.Helpers;
+using EventFlowAPI.Logic.UnitOfWork;
 
 namespace EventFlowAPI.Extensions
 {
@@ -23,22 +24,15 @@ namespace EventFlowAPI.Extensions
             }
         }
 
-        public static async Task ApplyDatabaseMigrationsAsync(this WebApplication app)
+        public static async Task InitializeDatabaseAsync(this WebApplication app)
         {
-            if (!app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+            if (!app.Configuration.GetValue<bool>("Database:Initialize"))
             {
                 return;
             }
 
-            var provider = GetDatabaseProvider(app.Configuration);
-            switch (provider)
-            {
-                case DatabaseProvider.SqlServer:
-                    await app.Services.MigrateSqlServerDatabaseAsync();
-                    break;
-                default:
-                    throw new NotSupportedException($"Migrations for the {provider} database provider are not implemented yet.");
-            }
+            using var scope = app.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
         }
 
         private static DatabaseProvider GetDatabaseProvider(IConfiguration configuration)

@@ -14,7 +14,7 @@ namespace EventFlowAPI.Tests.Scenarios
         {
             _factory = factory;
             _world = new ScenarioWorld(factory);
-            _probe = new DatabaseProbe(factory.Services);
+            _probe = new DatabaseProbe(factory);
         }
 
         private async Task<List<string>> ChangesAsync(Func<Task<HttpResponseMessage>> request, HttpStatusCode expectedStatus)

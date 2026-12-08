@@ -1,38 +1,17 @@
-using System.Reflection;
-using EventFlowAPI.Data.SqlServer.Context;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-
 namespace EventFlowAPI.Tests.Infrastructure
 {
     public class DatabaseProbe
     {
-        private static readonly MethodInfo SetMethod = typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!;
+        private readonly ApiFactory _factory;
 
-        private readonly IServiceProvider _services;
-
-        public DatabaseProbe(IServiceProvider services)
+        public DatabaseProbe(ApiFactory factory)
         {
-            _services = services;
+            _factory = factory;
         }
 
-        public async Task<Dictionary<string, int>> CountRowsAsync()
+        public Task<Dictionary<string, int>> CountRowsAsync()
         {
-            using var scope = _services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<APIContext>();
-            var result = new Dictionary<string, int>();
-            foreach (var entityType in context.Model.GetEntityTypes())
-            {
-                if (entityType.HasSharedClrType || entityType.IsOwned() || entityType.FindPrimaryKey() == null)
-                {
-                    continue;
-                }
-
-                var set = (IQueryable<object>)SetMethod.MakeGenericMethod(entityType.ClrType).Invoke(context, null)!;
-                result[entityType.ClrType.Name] = await set.CountAsync();
-            }
-
-            return result;
+            return _factory.Database.CountRowsAsync(_factory.Services);
         }
 
         public async Task<List<string>> ChangesDuringAsync(Func<Task> action)

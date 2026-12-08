@@ -5,6 +5,8 @@
   <Project Path="EventFlowAPI.Logic/EventFlowAPI.Logic.csproj">
     <BuildDependency Project="EventFlowAPI.DB/EventFlowAPI.DB.csproj" />
   </Project>
+  <Project Path="EventFlowAPI.Data.Seed/EventFlowAPI.Data.Seed.csproj" />
+  <Project Path="EventFlowAPI.Data.EfCore/EventFlowAPI.Data.EfCore.csproj" />
   <Project Path="EventFlowAPI.Data.SqlServer/EventFlowAPI.Data.SqlServer.csproj">
     <BuildDependency Project="EventFlowAPI.DB/EventFlowAPI.DB.csproj" />
     <BuildDependency Project="EventFlowAPI.Logic/EventFlowAPI.Logic.csproj" />

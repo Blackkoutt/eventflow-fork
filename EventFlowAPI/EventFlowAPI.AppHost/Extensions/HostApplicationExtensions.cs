@@ -11,7 +11,7 @@ namespace EventFlowAPI.AppHost.Extensions
             return builder.AddDotnetProject("api", "../EventFlowAPI/EventFlowAPI.csproj")
                 .WithReference(database)
                 .WithEnvironment("Database__Provider", "SqlServer")
-                .WithEnvironment("Database__ApplyMigrations", "true")
+                .WithEnvironment("Database__Initialize", "true")
                 .WaitFor(database)
                 .WithSwaggerLink()
                 .WithHttpHealthCheck("/health")

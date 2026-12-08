@@ -41,7 +41,7 @@ builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
-await app.ApplyDatabaseMigrationsAsync();
+await app.InitializeDatabaseAsync();
 
 // Test services
 app.AddServicesTests();
