@@ -1,4 +1,4 @@
-﻿using EventFlowAPI.Data.SqlServer.Extensions;
+﻿using EventFlowAPI.Data.EfCore.Model;
 using EventFlowAPI.DB.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,6 +38,7 @@ namespace EventFlowAPI.Data.SqlServer.Context
 
             // Constraints
             modelBuilder.AddEntitiesConstraints();
+            modelBuilder.AddSqlServerSequences();
 
             // Relations N:N
             modelBuilder.AddManyToManyRelations();

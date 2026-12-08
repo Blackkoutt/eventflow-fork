@@ -1,5 +1,4 @@
-﻿using EventFlowAPI.Data.SqlServer.Context;
-using EventFlowAPI.DB.Entities;
+﻿using EventFlowAPI.DB.Entities;
 using EventFlowAPI.Enums;
 using EventFlowAPI.Logic.Enums;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

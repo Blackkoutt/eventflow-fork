@@ -1,10 +1,10 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using EventFlowAPI.Data.SqlServer.Context;
+using EventFlowAPI.Data.Seed;
+using EventFlowAPI.Logic.UnitOfWork;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EventFlowAPI.Tests.Infrastructure
@@ -13,7 +13,7 @@ namespace EventFlowAPI.Tests.Infrastructure
     {
         private const string JwtSigningKey = "TestOnlyJwtSigningKey_0123456789_ABCDEFGHIJKLMNOP";
 
-        private readonly TestDatabase _database = new();
+        private readonly TestDatabase _database = TestDatabase.Create();
         private readonly string _generatedFilesDirectory =
             Path.Combine(Path.GetTempPath(), "eventflow-tests-" + Guid.NewGuid().ToString("N"));
 
@@ -21,7 +21,8 @@ namespace EventFlowAPI.Tests.Infrastructure
         {
             Directory.SetCurrentDirectory(new RepositoryPaths().ApiProjectDirectory);
             builder.UseEnvironment("Development");
-            builder.UseSetting("ConnectionStrings:MSSQLEventFlowDB", _database.ConnectionString);
+            builder.UseSetting("Database:Provider", _database.Provider);
+            builder.UseSetting($"ConnectionStrings:{_database.ConnectionStringName}", _database.ConnectionString);
             builder.UseSetting("JWTAuth:securityKey", JwtSigningKey);
             builder.UseSetting("LocalStorage:GeneratedPath", _generatedFilesDirectory);
 
@@ -37,13 +38,14 @@ namespace EventFlowAPI.Tests.Infrastructure
 
         public async Task InitializeAsync()
         {
-            await _database.DropStaleAsync();
             await _database.CreateAsync();
             using var scope = Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<APIContext>();
-            context.Database.SetCommandTimeout(TimeSpan.FromMinutes(5));
-            await context.Database.MigrateAsync();
-            await new SeedDateShifter().ShiftToTodayAsync(context);
+            await scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+            var days = (DateTime.Today - SeedData.Today).Days;
+            if (days != 0)
+            {
+                await _database.ShiftSeedDatesAsync(scope.ServiceProvider, days);
+            }
         }
 
         async Task IAsyncLifetime.DisposeAsync()
@@ -55,6 +57,8 @@ namespace EventFlowAPI.Tests.Infrastructure
                 Directory.Delete(_generatedFilesDirectory, recursive: true);
             }
         }
+
+        public TestDatabase Database => _database;
 
         private int _slot;
 

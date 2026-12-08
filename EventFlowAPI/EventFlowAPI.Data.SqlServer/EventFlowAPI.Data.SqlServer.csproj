@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\EventFlowAPI.DB\EventFlowAPI.DB.csproj" />
     <ProjectReference Include="..\EventFlowAPI.Logic\EventFlowAPI.Logic.csproj" />
+    <ProjectReference Include="..\EventFlowAPI.Data.EfCore\EventFlowAPI.Data.EfCore.csproj" />
   </ItemGroup>
 
 </Project>

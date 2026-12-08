@@ -1,0 +1,74 @@
+using EventFlowAPI.Data.EfCore.Repositories.BaseRepositories;
+using EventFlowAPI.DB.Entities;
+using EventFlowAPI.Data.EfCore.Queries;
+using EventFlowAPI.Logic.Query;
+using EventFlowAPI.Logic.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace EventFlowAPI.Data.EfCore.Repositories
+{
+    public sealed class HallRepository(DbContext context) : EntityRepository<Hall>(context), IHallRepository
+    {
+        private IQueryable<Hall> WithDetails => Table.Include(h => h.Type)
+                                                         .ThenInclude(t => t.Equipments)
+                                                     .Include(h => h.Seats)
+                                                         .ThenInclude(s => s.SeatType);
+
+        public override Task<Hall?> GetByIdAsync(int id)
+        {
+            return WithDetails.FirstOrDefaultAsync(h => h.Id == id);
+        }
+
+        public Task<IReadOnlyList<Hall>> GetPageAsync(HallQuery query)
+        {
+            return ToListAsync(WithDetails.Where(h => h.IsVisible)
+                                          .ByQuery(query)
+                                          .GetPage(query.PageNumber, query.PageSize));
+        }
+
+        public Task<bool> VisibleHallNrExistsAsync(int hallNr, int? excludedId = null)
+        {
+            return Table.AnyAsync(h => h.Id != excludedId && h.IsVisible && h.HallNr == hallNr);
+        }
+
+        public async Task<int?> GetDefaultIdAsync(int hallId)
+        {
+            var hall = await Table.Where(h => h.Id == hallId)
+                                  .Select(h => new { h.DefaultId })
+                                  .FirstOrDefaultAsync();
+            return hall?.DefaultId;
+        }
+
+        public Task<IReadOnlyList<Hall>> GetCopiesAsync(int defaultHallId, int excludedId)
+        {
+            return ToListAsync(WithDetails.Where(h => h.Id != excludedId && h.DefaultId == defaultHallId));
+        }
+
+        public async Task<Hall> AddCopyAsync(Hall source)
+        {
+            _context.Entry(source).State = EntityState.Detached;
+            source.Id = 0;
+            source.Seats = source.Seats.Select(seat => new Seat
+            {
+                SeatNr = seat.SeatNr,
+                Row = seat.Row,
+                GridRow = seat.GridRow,
+                Column = seat.Column,
+                GridColumn = seat.GridColumn,
+                SeatTypeId = seat.SeatTypeId,
+            }).ToList();
+            source.Events = [];
+            source.Rents = [];
+            source.IsCopy = true;
+            source.IsVisible = false;
+
+            await Table.AddAsync(source);
+            return source;
+        }
+
+        public void DeleteSeats(Hall hall)
+        {
+            _context.Set<Seat>().RemoveRange(hall.Seats);
+        }
+    }
+}
