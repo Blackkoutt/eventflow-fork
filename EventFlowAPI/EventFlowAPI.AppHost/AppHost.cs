@@ -1,14 +1,16 @@
 using EventFlowAPI.AppHost.Extensions;
+using EventFlowAPI.AppHost.Primitives;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
 builder.RunDockerDesktop();
 
-var sqlServerDatabase = builder.AddSqlServerContainer();
-builder.AddPostgresContainer();
-builder.AddMongoContainer();
+var databases = new Databases(
+    builder.AddSqlServerContainer(),
+    builder.AddPostgresContainer(),
+    builder.AddMongoContainer());
 
-var api = builder.AddApi(sqlServerDatabase);
+var api = builder.AddApi(databases);
 
 builder.AddFrontend(api);
 

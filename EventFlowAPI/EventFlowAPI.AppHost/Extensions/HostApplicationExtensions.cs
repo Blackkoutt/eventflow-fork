@@ -1,21 +1,30 @@
 using Aspire.Hosting.Dotnet;
 using EventFlowAPI.AppHost.Configuration;
+using EventFlowAPI.AppHost.Primitives;
 using Microsoft.Extensions.Hosting;
 
 namespace EventFlowAPI.AppHost.Extensions
 {
     internal static class HostApplicationExtensions
     {
-        internal static IResourceBuilder<DotnetProjectResource> AddApi(this IDistributedApplicationBuilder builder, IResourceBuilder<SqlServerDatabaseResource> database)
+        internal static IResourceBuilder<DotnetProjectResource> AddApi(this IDistributedApplicationBuilder builder, Databases databases)
         {
-            return builder.AddDotnetProject("api", "../EventFlowAPI/EventFlowAPI.csproj")
-                .WithReference(database)
-                .WithEnvironment("Database__Provider", "SqlServer")
+            var options = builder.Configuration.GetConfiguration<DatabaseOptions>(DatabaseOptions.Section);
+
+            var api = builder.AddDotnetProject("api", "../EventFlowAPI/EventFlowAPI.csproj")
+                .WithEnvironment("Database__Provider", options.Provider)
                 .WithEnvironment("Database__Initialize", "true")
-                .WaitFor(database)
                 .WithSwaggerLink()
                 .WithHttpHealthCheck("/health")
                 .WithExternalHttpEndpoints();
+
+            return options.Provider.ToLowerInvariant() switch
+            {
+                "sqlserver" => api.WithReference(databases.SqlServer).WaitFor(databases.SqlServer),
+                "postgresql" => api.WithReference(databases.PostgreSql).WaitFor(databases.PostgreSql),
+                "mongodb" => api.WithReference(databases.MongoDb).WaitFor(databases.MongoDb),
+                _ => throw new InvalidOperationException($"Unknown database provider '{options.Provider}'. Allowed values: SqlServer, PostgreSql, MongoDb.")
+            };
         }
 
         internal static void AddFrontend(this IDistributedApplicationBuilder builder, IResourceBuilder<DotnetProjectResource> api)

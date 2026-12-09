@@ -39,10 +39,8 @@ namespace EventFlowAPI.Data.EfCore.Model
         public static void AddEntitiesConstraints(this ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasIndex(x => x.Email).IsUnique();
-            modelBuilder.Entity<User>().Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
 
             modelBuilder.Entity<Partner>().ToTable("Partner");
-            modelBuilder.Entity<Partner>().Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
 
             modelBuilder.Entity<Hall>().Property(x => x.StageLength).HasConversion(StageDimensionConverter);
             modelBuilder.Entity<Hall>().Property(x => x.StageWidth).HasConversion(StageDimensionConverter);

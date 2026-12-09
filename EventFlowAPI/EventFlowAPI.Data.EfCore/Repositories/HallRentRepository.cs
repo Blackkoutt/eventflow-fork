@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventFlowAPI.Data.EfCore.Repositories
 {
-    public sealed class HallRentRepository(DbContext context) : EntityRepository<HallRent>(context), IHallRentRepository
+    public class HallRentRepository(DbContext context) : EntityRepository<HallRent>(context), IHallRentRepository
     {
         private IQueryable<HallRent> WithDetails => _context.Set<HallRent>()
                                                         .Include(hr => hr.User)
@@ -57,12 +57,10 @@ namespace EventFlowAPI.Data.EfCore.Repositories
 
         public Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedHallRentId = null)
         {
-            return _context.Set<HallRent>().AnyAsync(hr => hr.Id != excludedHallRentId &&
-                                                    !hr.IsDeleted &&
-                                                    hr.EndDate >= DateTime.Now &&
-                                                    hr.Hall.DefaultId == defaultHallId &&
-                                                    startDate < hr.EndDate &&
-                                                    endDate > hr.StartDate);
+            return WhereOverlaps(Table.Where(hr => hr.Id != excludedHallRentId &&
+                                                   !hr.IsDeleted &&
+                                                   hr.EndDate >= DateTime.Now &&
+                                                   hr.Hall.DefaultId == defaultHallId), startDate, endDate).AnyAsync();
         }
 
         public async Task<PaymentSummary> GetPaymentSummaryAsync(DateTime startDate, DateTime endDate)
@@ -76,12 +74,17 @@ namespace EventFlowAPI.Data.EfCore.Repositories
 
         public Task<IReadOnlyList<HallRent>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return ToListAsync(WithDetails.AsNoTracking().Where(hr => startDate < hr.EndDate && endDate > hr.StartDate && !hr.IsDeleted));
+            return ToListAsync(WhereOverlaps(WithDetails.AsNoTracking().Where(hr => !hr.IsDeleted), startDate, endDate));
         }
 
         public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
         {
             return Table.CountAsync(hr => hr.DeleteDate >= startDate && hr.DeleteDate <= endDate && hr.IsDeleted);
+        }
+
+        protected virtual IQueryable<HallRent> WhereOverlaps(IQueryable<HallRent> query, DateTime startDate, DateTime endDate)
+        {
+            return query.Where(hr => startDate < hr.EndDate && endDate > hr.StartDate);
         }
     }
 }

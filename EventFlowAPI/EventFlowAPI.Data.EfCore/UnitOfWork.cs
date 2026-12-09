@@ -7,7 +7,7 @@ namespace EventFlowAPI.Data.EfCore
     public class UnitOfWork : IDisposable, IUnitOfWork
     {
         private readonly DbContext _context;
-        public UnitOfWork(DbContext context)
+        public UnitOfWork(DbContext context, EfCoreRepositoryFactory repositories)
         {
             _context = context;
 
@@ -16,10 +16,10 @@ namespace EventFlowAPI.Data.EfCore
             _eventCategories = new EventCategoryRepository(_context);
             _eventPasses = new EventPassRepository(_context);
             _eventPassTypes = new EventPassTypeRepository(_context);
-            _events = new EventRepository(_context);
+            _events = repositories.CreateEvents(_context);
             _tickets = new TicketRepository(_context);
             _festivals = new FestivalRepository(_context);
-            _hallRents = new HallRentRepository(_context);
+            _hallRents = repositories.CreateHallRents(_context);
             _halls = new HallRepository(_context);
             _hallTypes = new HallTypeRepository(_context);
             _reservations = new ReservationRepository(_context);

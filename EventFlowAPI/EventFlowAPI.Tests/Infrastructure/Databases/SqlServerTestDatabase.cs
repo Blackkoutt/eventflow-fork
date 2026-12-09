@@ -1,4 +1,3 @@
-using System.Reflection;
 using EventFlowAPI.Data.SqlServer.Context;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -10,19 +9,6 @@ namespace EventFlowAPI.Tests.Infrastructure
     {
         public const string ProviderName = "SqlServer";
         public const string Collation = "Polish_CI_AS";
-
-        private static readonly MethodInfo SetMethod = typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!;
-
-        private static readonly Dictionary<string, string[]> SeedDateColumns = new()
-        {
-            ["Event"] = ["StartDate", "EndDate"],
-            ["Festival"] = ["StartDate", "EndDate"],
-            ["EventPass"] = ["StartDate", "EndDate"],
-            ["HallRent"] = ["StartDate", "EndDate", "RentDate"],
-            ["Reservation"] = ["ReservationDate", "StartDate", "EndDate"],
-            ["News"] = ["PublicationDate"],
-            ["Users"] = ["RegisteredDate", "DateOfBirth"],
-        };
 
         private readonly string _name = $"EventFlowTests_{Guid.NewGuid():N}".Substring(0, 28);
         private string _serverConnectionString = "";
@@ -62,20 +48,7 @@ namespace EventFlowAPI.Tests.Infrastructure
         public override async Task<Dictionary<string, int>> CountRowsAsync(IServiceProvider services)
         {
             using var scope = services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<APIContext>();
-            var result = new Dictionary<string, int>();
-            foreach (var entityType in context.Model.GetEntityTypes())
-            {
-                if (entityType.HasSharedClrType || entityType.IsOwned() || entityType.FindPrimaryKey() == null)
-                {
-                    continue;
-                }
-
-                var set = (IQueryable<object>)SetMethod.MakeGenericMethod(entityType.ClrType).Invoke(context, null)!;
-                result[entityType.ClrType.Name] = await set.CountAsync();
-            }
-
-            return result;
+            return await EfCoreRowCounter.CountAsync(scope.ServiceProvider.GetRequiredService<APIContext>());
         }
 
         private async Task DropStaleAsync()
