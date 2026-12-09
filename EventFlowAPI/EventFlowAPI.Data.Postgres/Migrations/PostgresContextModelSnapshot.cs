@@ -18,7 +18,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209112502_Initial";
+    public override string LastMigrationId => "20261209143150_ObjectRelationalSchema";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,9 +27,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
             .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "partner_kind", new[] { "MediaPatron", "Organizer", "Partner", "Sponsor" });
-        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "payment_method", new[] { "Pass", "PayU" });
-        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "user_role", new[] { "Admin", "User" });
+        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "PartnerKind", new[] { "MediaPatron", "Organizer", "Partner", "Sponsor" });
+        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "PaymentMethod", new[] { "Pass", "PayU" });
+        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "UserRole", new[] { "Admin", "User" });
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("EventFlowAPI.DB.Entities.AdditionalServices", b =>
@@ -41,7 +41,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Description")
                     .HasMaxLength(200)
@@ -56,61 +56,13 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(40)");
 
                 b.Property<decimal>("Price")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(6,2)");
 
                 b.HasKey("Id");
 
-                b.ToTable("AdditionalServices");
-
-                b.HasData(
-                    new
+                b.ToTable("AdditionalServices", t =>
                     {
-                        Id = 1,
-                        IsDeleted = false,
-                        Name = "DJ",
-                        Price = 400.00m
-                    },
-                    new
-                    {
-                        Id = 2,
-                        IsDeleted = false,
-                        Name = "Obsługa oświetlenia",
-                        Price = 340.00m
-                    },
-                    new
-                    {
-                        Id = 3,
-                        IsDeleted = false,
-                        Name = "Obsługa nagłośnienia",
-                        Price = 250.00m
-                    },
-                    new
-                    {
-                        Id = 4,
-                        IsDeleted = false,
-                        Name = "Fotograf",
-                        Price = 200.00m
-                    },
-                    new
-                    {
-                        Id = 5,
-                        IsDeleted = false,
-                        Name = "Promocja wydarzenia",
-                        Price = 140.00m
-                    },
-                    new
-                    {
-                        Id = 6,
-                        IsDeleted = false,
-                        Name = "Kamerzysta",
-                        Price = 500.00m
-                    },
-                    new
-                    {
-                        Id = 7,
-                        IsDeleted = false,
-                        Name = "Catering",
-                        Price = 1000.00m
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -133,74 +85,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Equipment");
-
-                b.HasData(
-                    new
+                b.ToTable("Equipment", t =>
                     {
-                        Id = 1,
-                        Description = "Nowoczesny projektor, idealny do prezentacji multimedialnych, z wysoką rozdzielczością i możliwością podłączenia różnych źródeł sygnału.",
-                        Name = "Projektor multimedialny"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        Description = "Wysokiej klasy oświetlenie, umożliwiające regulację jasności i kolorów, idealne do sal konferencyjnych i eventów.",
-                        Name = "Oświetlenie"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        Description = "Głośniki przeznaczone do odtwarzania filmów, zapewniające doskonałą jakość dźwięku przestrzennego w dużych przestrzeniach.",
-                        Name = "Nagłośnienie kinowe"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        Description = "Głośniki przeznaczone do koncertów, oferujące mocny dźwięk i wyrazistość w każdych warunkach, z możliwością regulacji.",
-                        Name = "Nagłośnienie koncertowe"
-                    },
-                    new
-                    {
-                        Id = 5,
-                        Description = "Profesjonalne mikrofony bezprzewodowe, zapewniające czysty dźwięk i niezawodność w ruchu, idealne do konferencji i wystąpień.",
-                        Name = "Mikrofony bezprzewodowe"
-                    },
-                    new
-                    {
-                        Id = 6,
-                        Description = "Tablica interaktywna do rysowania i prezentowania treści w sposób dynamiczny.",
-                        Name = "Tablica interaktywna"
-                    },
-                    new
-                    {
-                        Id = 7,
-                        Description = "System klimatyzacji zapewniający komfortową temperaturę w sali podczas wydarzeń.",
-                        Name = "Klimatyzacja"
-                    },
-                    new
-                    {
-                        Id = 8,
-                        Description = "Duży stół konferencyjny, idealny do spotkań biznesowych i prezentacji.",
-                        Name = "Stół konferencyjny"
-                    },
-                    new
-                    {
-                        Id = 9,
-                        Description = "Kurtyna teatralna służąca do oddzielania sceny od widowni lub zmiany scenerii w trakcie przedstawienia.",
-                        Name = "Kurtyna"
-                    },
-                    new
-                    {
-                        Id = 10,
-                        Description = "Tablice służące do umieszczania informacji o eksponatach.",
-                        Name = "Tablice informacyjne"
-                    },
-                    new
-                    {
-                        Id = 11,
-                        Description = "Stojaki umożliwiają prezentowanie dzieł sztuki, takich jak obrazy, grafiki czy rzeźby.",
-                        Name = "Stojaki"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -213,16 +100,16 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime>("AddDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("CategoryId")
                     .HasColumnType("integer");
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("EndDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("EventGuid")
                     .HasColumnType("uuid");
@@ -243,9 +130,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(60)");
 
                 b.Property<NpgsqlRange<DateTime>>("Period")
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("tsrange")
-                    .HasComputedColumnSql("tsrange(\"StartDate\", \"EndDate\")", true);
+                    .HasColumnType("tstzrange");
 
                 b.Property<string>("PhotoName")
                     .IsRequired()
@@ -257,7 +142,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(300)");
 
                 b.Property<DateTime>("StartDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
@@ -265,192 +150,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("HallId");
 
-                var index = b.HasIndex("Period");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "gist");
-
-                b.ToTable("Event");
-
-                b.HasData(
-                    new
+                b.ToTable("Event", t =>
                     {
-                        Id = 1,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 1,
-                        EndDate = new DateTime(2026, 11, 13, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("bd9cf606-260b-4611-bb6f-3cde4298edc7"),
-                        HallId = 6,
-                        IsDeleted = false,
-                        LongDescription = "Koncert Mystic Waves to wyjątkowe wydarzenie muzyczne, które przeniesie Cię w świat atmosferycznych dźwięków. Zespół wystąpi z premierowym materiałem, łączącym elementy muzyki elektronicznej i ambientowej. Koncert odbędzie się w klimatycznej sali, z wykorzystaniem nowoczesnej technologii dźwiękowej i wizualnej, co zapewni niezapomniane przeżycia. Muzycy znani z licznych występów na scenach festiwalowych zaprezentują swoją najnowszą produkcję, która z pewnością oczaruje fanów muzyki eksperymentalnej.",
-                        Name = "Koncert: Mystic Waves",
-                        PhotoName = "koncert_mystic_waves.png",
-                        ShortDescription = "Mystic Waves to niezapomniana podróż przez elektroniczne brzmienia i hipnotyzujące melodie.",
-                        StartDate = new DateTime(2026, 11, 13, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 2,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 3,
-                        EndDate = new DateTime(2026, 11, 14, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("30f24949-51df-4274-a804-544ee7e2e1d2"),
-                        HallId = 7,
-                        IsDeleted = false,
-                        LongDescription = "Spektakl 'Cień Przeszłość' to wciągająca produkcja teatralna, która porusza tematykę przemijania i refleksji nad przeszłością. Historia opowiada o dwóch postaciach, które spotykają się po latach, by skonfrontować swoje wspomnienia i tajemnice. Reżyseria, mistrzowskie aktorstwo oraz emocjonalna głębia tej sztuki sprawiają, że jest to wydarzenie, które zostanie z widzami na długo. Spektakl jest pełen symboliki i zaskakujących zwrotów akcji, które skłonią do przemyśleń o upływającym czasie.",
-                        Name = "Cień Przeszłości",
-                        PhotoName = "cien_przeszlosci.png",
-                        ShortDescription = "Dramatyczna opowieść o sekretach przeszłości, które powracają, by zmienić teraźniejszość.",
-                        StartDate = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 3,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 2,
-                        EndDate = new DateTime(2026, 11, 15, 2, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("63b9ba64-48dd-4997-95c9-dbfa2389f066"),
-                        HallId = 5,
-                        IsDeleted = false,
-                        LongDescription = "Film 'Królestwo planety małp' to spektakularna produkcja science-fiction, która kontynuuje historię walczących o przetrwanie małp. Akcja filmu toczy się w post-apokaliptycznym świecie, w którym małpy zaczynają dominować nad ludźmi. W filmie zobaczymy dynamiczne sceny bitewne, dramatyczne decyzje bohaterów i wciągającą fabułę, która porusza kwestie moralności i przyszłości ludzkości. Wysoka jakość efektów specjalnych oraz rewelacyjna gra aktorska sprawiają, że jest to jeden z najważniejszych filmów tego roku.",
-                        Name = "Królestwo planety małp",
-                        PhotoName = "krolestwo_planety_malp.png",
-                        ShortDescription = "Kolejna część kultowej serii sci-fi. Świat, w którym dominują małpy, a ludzie walczą o przetrwanie.",
-                        StartDate = new DateTime(2026, 11, 15, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 4,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 4,
-                        EndDate = new DateTime(2026, 11, 16, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("5e01e785-8f63-4f8c-af89-25ee89f22b83"),
-                        HallId = 8,
-                        IsDeleted = false,
-                        LongDescription = "Wystawa 'Nowe inspiracje' to wyjątkowa ekspozycja sztuki współczesnej, która gromadzi prace młodych artystów z całego świata. Wystawa skupia się na nowych nurtach artystycznych, które łączą tradycję z nowoczesnością. Można tu zobaczyć prace w różnych mediach, od malarstwa po instalacje interaktywne. Artyści eksperymentują z formą i materiałami, zapraszając widzów do interakcji z dziełami. Jest to przestrzeń, która otwiera umysł na nowe pomysły i inspiracje, zachęcając do refleksji nad współczesnym światem sztuki.",
-                        Name = "Nowe inspiracje",
-                        PhotoName = "nowe_inspiracje.png",
-                        ShortDescription = "Wystawa prezentująca prace nowoczesnych artystów, pełna świeżych perspektyw i innowacji.",
-                        StartDate = new DateTime(2026, 11, 16, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 5,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 1,
-                        EndDate = new DateTime(2026, 12, 13, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("7f940a53-f3a2-46d8-8d39-b28e076d40aa"),
-                        HallId = 10,
-                        IsDeleted = false,
-                        LongDescription = "Koncert 'New Era' to wyjątkowe wydarzenie muzyczne, które łączy najnowsze trendy w muzyce elektronicznej z klasycznymi brzmieniami. Zespół zaprezentuje utwory z debiutanckiego albumu, który zdobył uznanie wśród krytyków muzycznych. Występ będzie pełen energetycznych melodii i przejmujących dźwięków, które z pewnością poruszą serca słuchaczy. Nowoczesne technologie audio-wizualne, wykorzystywane podczas koncertu, sprawią, że każdy utwór nabierze nowego wymiaru. Warto być częścią tego muzycznego doświadczenia!",
-                        Name = "Koncert: New Era",
-                        PhotoName = "new_era.png",
-                        ShortDescription = "Energetyczny koncert zespołu New Era – mieszanka rocka, elektroniki i alternatywnych brzmień.",
-                        StartDate = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 6,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 2,
-                        EndDate = new DateTime(2026, 12, 15, 2, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("bc7b2f85-b498-4186-ad5c-5cf25d938499"),
-                        HallId = 9,
-                        IsDeleted = false,
-                        LongDescription = "Film 'Gladiator' to epicka opowieść o wojowniku, który staje do walki nie tylko o swoje życie, ale także o wolność i sprawiedliwość. Akcja rozgrywa się w starożytnym Rzymie, gdzie główny bohater, Maximus, zostaje zdradzony przez cesarza, a jego rodzina zostaje zamordowana. Maximus trafia do areny, gdzie walczy o przetrwanie i zemstę. Film pełen jest emocjonujących walk, dramatycznych zwrotów akcji i wciągającej fabuły, która porusza tematy honoru, lojalności i zemsty.",
-                        Name = "Gladiator",
-                        PhotoName = "gladiator.png",
-                        ShortDescription = "Legendarna opowieść o honorze i zemście w starożytnym Rzymie.",
-                        StartDate = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 7,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 4,
-                        EndDate = new DateTime(2026, 12, 16, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("775b339d-4524-4829-bd42-4da8f88cf3f1"),
-                        HallId = 11,
-                        IsDeleted = false,
-                        LongDescription = "Wystawa 'Nowa sztuka' to prezentacja młodych artystów, którzy swoją twórczość ukierunkowali na przekroczenie granic tradycyjnej sztuki. Na wystawie można zobaczyć prace w różnorodnych technikach: od klasycznych obrazów po awangardowe instalacje. Artyści bawią się konwencjami, angażując widza w interaktywną formę prezentacji. Wystawa jest zaproszeniem do refleksji nad tym, czym współczesna sztuka może być i jakie emocje potrafi wywołać. To wydarzenie, które pokazuje, jak sztuka może zmieniać nasze postrzeganie świata.",
-                        Name = "Nowa sztuka",
-                        PhotoName = "",
-                        ShortDescription = "Wystawa prezentująca najnowsze prace artystów eksperymentalnych i awangardowych.",
-                        StartDate = new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 8,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 3,
-                        EndDate = new DateTime(2026, 12, 27, 2, 30, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("08050835-f7b3-4395-9679-b7bc915c84a6"),
-                        HallId = 16,
-                        IsDeleted = false,
-                        LongDescription = "Cień Nad Miastem to mroczny thriller teatralny, który przenosi widza w świat pełen tajemniczych wydarzeń, które zaczynają wstrząsać miastem po zmroku. Główna fabuła opowiada historię, w której pozornie spokojne miasto staje się areną niebezpiecznych wydarzeń, których rozwiązanie wciąga nie tylko bohaterów, ale również publiczność. W spektaklu dominują napięcie i atmosfera niepokoju, które potęgują świetnie dobrane efekty wizualne oraz świetne aktorstwo. Każda scena jest przemyślana, a dramaturgia składa się z zagadek i zwrotów akcji, które trzymają widza w ciągłym napięciu. To przedstawienie nie tylko o mrocznych wydarzeniach, ale także o ludzkich emocjach, które rodzą się w sytuacjach kryzysowych, zmieniając życie bohaterów na zawsze. W trakcie spektaklu widzowie będą mieli okazję odkryć tajemnice miasta i skonfrontować się z pytaniem, jak cienka jest granica między rzeczywistością a tym, co wytworzyła wyobraźnia.",
-                        Name = "Cień Nad Miastem",
-                        PhotoName = "cien_nad_miastem.png",
-                        ShortDescription = "Mroczny thriller teatralny o tajemniczych wydarzeniach, które wstrząsają miastem po zmroku.",
-                        StartDate = new DateTime(2026, 12, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 9,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 1,
-                        EndDate = new DateTime(2026, 10, 11, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("a4f24bff-10c1-4763-b410-ba0e6e7bb3d3"),
-                        HallId = 17,
-                        IsDeleted = false,
-                        LongDescription = "Jazzowe Brzmienia to wyjątkowy koncert, który przenosi uczestników w świat żywego jazzu. Podczas wydarzenia wystąpią znani artyści jazzowi, którzy zabiorą widzów w podróż po różnorodnych stylach tego gatunku. Atmosfera pełna emocji, improwizacji i magicznych dźwięków sprawia, że każda chwila staje się niezapomnianym doświadczeniem. Koncert jest idealną okazją, by poczuć autentyczną magię jazzu w wyjątkowym wykonaniu na żywo, a publiczność wciągnie się w niepowtarzalny klimat muzycznej ekspresji.",
-                        Name = "Jazzowe Brzmienia",
-                        PhotoName = "jazz.png",
-                        ShortDescription = "Magiczny czas z jazzem na żywo – koncert znanych artystów jazzowych, którzy przeniosą Cię w świat wyjątkowych dźwięków.",
-                        StartDate = new DateTime(2026, 10, 11, 1, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 10,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 2,
-                        EndDate = new DateTime(2026, 10, 10, 4, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("f9b817c5-e386-4107-9ed3-49b7ce38c519"),
-                        HallId = 18,
-                        IsDeleted = false,
-                        LongDescription = "Interstellar to epicka podróż w głąb kosmosu, która bada granice ludzkiej wytrzymałości, miłości i poświęcenia. Grupa astronautów, wyruszając na misję w poszukiwaniu nowego domu dla ludzkości, zmierzy się z niewyobrażalnymi wyzwaniami. Film porusza tematykę czasu, przestrzeni i ofiary, ukazując niesamowite krajobrazy kosmiczne oraz ludzką determinację w walce o przetrwanie. Każdy moment to prawdziwa uczta dla zmysłów, a historia miłości i poświęcenia łączy się z naukową fascynacją, tworząc niezapomniane doświadczenie filmowe.",
-                        Name = "Interstellar",
-                        PhotoName = "interstellar.jpg",
-                        ShortDescription = "Epicka podróż kosmiczna, która bada granice ludzkiej wytrzymałości i miłości.",
-                        StartDate = new DateTime(2026, 10, 10, 2, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 11,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 3,
-                        EndDate = new DateTime(2026, 10, 9, 5, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("ef97fdf1-9b04-47aa-bc42-1ff4f7fd5a07"),
-                        HallId = 19,
-                        IsDeleted = false,
-                        LongDescription = "Spektakl 'Zatrzymać Przeznaczenie' to głęboka opowieść o postaci, która staje przed obliczem nieuchronnego przeznaczenia. Bohaterowie zmagają się z wyborem, który może zmienić bieg wydarzeń, a ich działania prowadzą do nieodwracalnych konsekwencji. Spektakl skłania do refleksji nad wolną wolą, nieuchronnością losu i odpowiedzialnością za własne wybory. Z pomocą wciągającej dramaturgii oraz poruszających dialogów, spektakl ukazuje, jak delikatna jest granica między tym, co możemy kontrolować, a tym, co jest zapisane w naszych losach.",
-                        Name = "Zatrzymać Przeznaczenie",
-                        PhotoName = "zatrzymac_przeznaczenie.jpg",
-                        ShortDescription = "Spektakl o postaci, która staje w obliczu nieuchronnego przeznaczenia.",
-                        StartDate = new DateTime(2026, 10, 9, 3, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 12,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        CategoryId = 4,
-                        EndDate = new DateTime(2026, 10, 8, 6, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventGuid = new Guid("3c229abc-c4e2-41e9-9aad-487cd733f8a5"),
-                        HallId = 20,
-                        IsDeleted = false,
-                        LongDescription = "Wystawa 'Nowe Perspektywy' zaprasza do odkrywania sztuki współczesnej z zupełnie nowych punktów widzenia. Artyści wykorzystują różnorodne techniki, od tradycyjnych obrazów po innowacyjne instalacje, które angażują widza w interaktywną formę prezentacji. Każda praca na wystawie to zaproszenie do zastanowienia się nad tym, jak sztuka może zmieniać nasze postrzeganie rzeczywistości. To także próba przekroczenia granic tradycyjnych konwencji, poszukiwania nowych środków wyrazu i głębokiej refleksji nad naturą współczesnej sztuki.",
-                        Name = "Nowe Perspektywy",
-                        PhotoName = "nowe_perspektywy.jpg",
-                        ShortDescription = "Wystawa sztuki współczesnej, która zaprasza do odkrywania świata z nowych punktów widzenia.",
-                        StartDate = new DateTime(2026, 10, 8, 4, 0, 0, 0, DateTimeKind.Unspecified)
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -467,7 +169,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Icon")
                     .IsRequired()
@@ -483,40 +185,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("EventCategory");
-
-                b.HasData(
-                    new
+                b.ToTable("EventCategory", t =>
                     {
-                        Id = 1,
-                        Color = "#82CAFC",
-                        Icon = "fa-solid fa-music",
-                        IsDeleted = false,
-                        Name = "Koncert"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        Color = "#6BD49B",
-                        Icon = "fa-solid fa-film",
-                        IsDeleted = false,
-                        Name = "Film"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        Color = "#C33EB1",
-                        Icon = "fa-solid fa-masks-theater",
-                        IsDeleted = false,
-                        Name = "Spektakl"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        Color = "#FC5353",
-                        Icon = "fa-solid fa-landmark",
-                        IsDeleted = false,
-                        Name = "Wystawa"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -529,10 +200,10 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("EndDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("EventPassGuid")
                     .HasColumnType("uuid");
@@ -550,30 +221,28 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<decimal>("PaymentAmount")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(6,2)");
 
                 b.Property<DateTime>("PaymentDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<PaymentType>("PaymentType")
-                    .HasColumnType("payment_method");
+                    .HasColumnType("\"PaymentMethod\"");
 
                 b.Property<NpgsqlRange<DateTime>>("Period")
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("tsrange")
-                    .HasComputedColumnSql("tsrange(\"StartDate\", \"EndDate\")", true);
+                    .HasColumnType("tstzrange");
 
                 b.Property<DateTime?>("RenewalDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("StartDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<decimal>("TotalDiscount")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(5,2)");
 
                 b.Property<decimal>("TotalDiscountPercentage")
-                    .HasColumnType("percentage");
+                    .HasColumnType("NUMERIC(4,2)");
 
                 b.Property<string>("UserId")
                     .IsRequired()
@@ -583,65 +252,11 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("PassTypeId");
 
-                var index = b.HasIndex("Period");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "gist");
-
                 b.HasIndex("UserId");
 
-                b.ToTable("EventPass");
-
-                b.HasData(
-                    new
+                b.ToTable("EventPass", t =>
                     {
-                        Id = 1,
-                        EndDate = new DateTime(2027, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventPassGuid = new Guid("b00ca94a-e6b2-4d2e-b270-244b3e76048d"),
-                        EventPassJPGName = "eventflow_karnet_b00ca94a-e6b2-4d2e-b270-244b3e76048d.jpg",
-                        EventPassPDFName = "eventflow_karnet_b00ca94a-e6b2-4d2e-b270-244b3e76048d.pdf",
-                        IsDeleted = false,
-                        PassTypeId = 3,
-                        PaymentAmount = 499.99m,
-                        PaymentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        PaymentType = PaymentType.PayU,
-                        StartDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TotalDiscount = 0m,
-                        TotalDiscountPercentage = 0m,
-                        UserId = "2"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        EndDate = new DateTime(2027, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventPassGuid = new Guid("766245b4-8c08-49dd-9480-2606aaa590be"),
-                        EventPassJPGName = "eventflow_karnet_766245b4-8c08-49dd-9480-2606aaa590be.jpg",
-                        EventPassPDFName = "eventflow_karnet_766245b4-8c08-49dd-9480-2606aaa590be.pdf",
-                        IsDeleted = false,
-                        PassTypeId = 4,
-                        PaymentAmount = 999.99m,
-                        PaymentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        PaymentType = PaymentType.PayU,
-                        StartDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TotalDiscount = 0m,
-                        TotalDiscountPercentage = 0m,
-                        UserId = "3"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        EndDate = new DateTime(2027, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        EventPassGuid = new Guid("33610a0d-a1b7-4700-bffe-9e334b977e6a"),
-                        EventPassJPGName = "eventflow_karnet_33610a0d-a1b7-4700-bffe-9e334b977e6a.jpg",
-                        EventPassPDFName = "eventflow_karnet_33610a0d-a1b7-4700-bffe-9e334b977e6a.pdf",
-                        IsDeleted = false,
-                        PassTypeId = 2,
-                        PaymentAmount = 235.99m,
-                        PaymentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        PaymentType = PaymentType.PayU,
-                        StartDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TotalDiscount = 0m,
-                        TotalDiscountPercentage = 0m,
-                        UserId = "4"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -654,7 +269,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
@@ -665,101 +280,19 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(40)");
 
                 b.Property<decimal>("Price")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(6,2)");
 
                 b.Property<decimal>("RenewalDiscountPercentage")
-                    .HasColumnType("percentage");
+                    .HasColumnType("NUMERIC(4,2)");
 
                 b.Property<decimal>("ValidityPeriodInMonths")
                     .HasColumnType("NUMERIC(2)");
 
                 b.HasKey("Id");
 
-                b.ToTable("EventPassType");
-
-                b.HasData(
-                    new
+                b.ToTable("EventPassType", t =>
                     {
-                        Id = 1,
-                        IsDeleted = false,
-                        Name = "Karnet miesięczny",
-                        Price = 89.99m,
-                        RenewalDiscountPercentage = 5m,
-                        ValidityPeriodInMonths = 1m
-                    },
-                    new
-                    {
-                        Id = 2,
-                        IsDeleted = false,
-                        Name = "Karnet kwartalny",
-                        Price = 235.99m,
-                        RenewalDiscountPercentage = 10m,
-                        ValidityPeriodInMonths = 3m
-                    },
-                    new
-                    {
-                        Id = 3,
-                        IsDeleted = false,
-                        Name = "Karnet półroczny",
-                        Price = 499.99m,
-                        RenewalDiscountPercentage = 15m,
-                        ValidityPeriodInMonths = 6m
-                    },
-                    new
-                    {
-                        Id = 4,
-                        IsDeleted = false,
-                        Name = "Karnet roczny",
-                        Price = 999.99m,
-                        RenewalDiscountPercentage = 20m,
-                        ValidityPeriodInMonths = 12m
-                    });
-            });
-
-        modelBuilder.Entity("EventFlowAPI.DB.Entities.FAQ", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("Answer")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<string>("Question")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.HasKey("Id");
-
-                b.ToTable("FAQ");
-
-                b.HasData(
-                    new
-                    {
-                        Id = 1,
-                        Answer = "Bilety możesz kupić przechodząc do zakładki Wydarzenia. Następnie wybierz interesujące cię wydarzenie i kliknij przycisk Kup bilet. Wyświetli okno dialogowe w którym możliwy jest wybór miejsca i typu biletu. Wybierz miejsca i typ biletu, a następnie kliknij ponownie Kup bilet. Zostaniesz przekierowany do bramki płatniczej za pomocą której dokonasz opłaty za bilet. Po dokonaniu opłaty bilet zostanie przesłany na adres e-mail oraz będzie możliwy do pobrania w zakładce Profil > Moje rezerwacje.",
-                        Question = "W jaki sposób mogę kupić bilet na wydarzenie ?"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        Answer = "Aby wynająć salę przejdź do zakładki Wynajem. Następnie wybierz interesującą cię sale i kliknij przycisk Wynajmij. Pojawi się okno dialogowe z kalendarzem możliwych do wybrania dat rezerwacji. Wybierz datę rozpoczęcia i zakończenia rezerwacji oraz ewentualne dodatkowe usługi po czym kliknij przycisk Wynajmij. Zostaniesz przekierowany do bramki płątniczej za pomocą której dokonasz opłaty za wynajem. Po dokonaniu opłaty potwierdzenie wynajmu zostanie wysłane na adres e-mail oraz będzie możliwe do pobrania w zakładce Profil > Moje wynajmy.",
-                        Question = "Jak mogę wynająć salę ?"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        Answer = "Karnet możesz przedłużyć w dowolnym momencie przed upływem jego daty ważności. Przy przedłużeniu karnetu zawsze otrzymasz zniżkę w zależności od aktualnie posiadanego karnetu. Przykładowo jeśli posiadasz karnet roczny otrzymasz 20% zniżki na każdy typ karnetu.",
-                        Question = "Co ile czasu muszę przedłużać karnet ?"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        Answer = "Aby zwrócić zakupiony bilet konieczne jest anulowanie rezerwacji. Możesz tego dokonać przechodząc do zakładki Profil > Moje rezerwacje. Następnie z listy wybierz rezerwację którą chcesz anulowac i kliknij przycisk Anuluj. Pojawi się okno dialogowe z zapytaniem czy naewno chcesz wykonać daną operację. Po potwierdzeniu wykonania operacji otrzymasz na maila informację o anulowaniu biletu, a zwrot kosztów otrzymasz w ciągu 7 dni robocznych. Po anulowaniu rezerwacji posiadany bilet staje się nieważny.s",
-                        Question = "Jak zwrócić zakupiony bilet ?"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -772,13 +305,13 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime>("AddDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("EndDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("FestivalGuid")
                     .HasColumnType("uuid");
@@ -796,9 +329,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(60)");
 
                 b.Property<NpgsqlRange<DateTime>>("Period")
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("tsrange")
-                    .HasComputedColumnSql("tsrange(\"StartDate\", \"EndDate\")", true);
+                    .HasColumnType("tstzrange");
 
                 b.Property<string>("PhotoName")
                     .IsRequired()
@@ -810,55 +341,13 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(300)");
 
                 b.Property<DateTime>("StartDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
-                var index = b.HasIndex("Period");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "gist");
-
-                b.ToTable("Festival");
-
-                b.HasData(
-                    new
+                b.ToTable("Festival", t =>
                     {
-                        Id = 1,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        EndDate = new DateTime(2026, 12, 13, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        FestivalGuid = new Guid("0e36fd43-030a-4459-88fa-f99f53e601a3"),
-                        IsDeleted = false,
-                        LongDescription = "Festiwal Muzyki Hip-Hop to coroczne wydarzenie dedykowane nowoczesnym brzmieniom i eksperymentalnym kompozycjom. Na scenie pojawiają się zarówno uznani artyści, jak i młode talenty, prezentując innowacyjne podejście do muzyki. W programie znajdują się koncerty, warsztaty, spotkania z twórcami oraz panele dyskusyjne dotyczące przyszłości muzyki. Festiwal przyciąga miłośników dźwięków elektronicznych, jazzowych improwizacji, minimalistycznych kompozycji i nowych form ekspresji dźwiękowej. To wyjątkowa okazja, by odkryć najnowsze trendy muzyczne i poszerzyć swoje horyzonty artystyczne.",
-                        Name = "Festiwal Muzyki Hip-Hop",
-                        PhotoName = "festiwal_muzyki_hip_hop.png",
-                        ShortDescription = "Największy festiwal hip-hopowy! Koncerty, freestyle battle, warsztaty DJ-skie i spotkania z artystami.",
-                        StartDate = new DateTime(2026, 11, 13, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 2,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        EndDate = new DateTime(2026, 12, 15, 2, 0, 0, 0, DateTimeKind.Unspecified),
-                        FestivalGuid = new Guid("d946406d-7b80-40ca-aeff-c2966dcb6727"),
-                        IsDeleted = false,
-                        LongDescription = "Festiwal Filmowy to wyjątkowe święto kina, które gromadzi pasjonatów filmów z różnych zakątków świata. W repertuarze znajdują się zarówno filmy fabularne, dokumentalne, jak i krótkometrażowe, reprezentujące różne nurty i stylistyki. Organizowane są spotkania z reżyserami, aktorami oraz warsztaty dla młodych filmowców. Każda edycja festiwalu poświęcona jest określonemu tematowi przewodniemu, który inspiruje twórców do dyskusji nad istotnymi kwestiami społecznymi, kulturowymi i artystycznymi. To doskonała okazja, by zobaczyć premiery, odkryć nowe talenty i zanurzyć się w magiczny świat kinematografii.",
-                        Name = "Festiwal Filmowy",
-                        PhotoName = "festiwal_filmowy.png",
-                        ShortDescription = "Przegląd najlepszych filmów z całego świata! Premiera, spotkania z reżyserami i nocne maratony kinowe.",
-                        StartDate = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                    },
-                    new
-                    {
-                        Id = 3,
-                        AddDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        EndDate = new DateTime(2026, 12, 16, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        FestivalGuid = new Guid("d96a3633-6a7f-42fb-ba84-94e5902adce7"),
-                        IsDeleted = false,
-                        LongDescription = "Festiwal Sztuki to wydarzenie celebrujące kreatywność i nieograniczoną ekspresję artystyczną. W ramach festiwalu prezentowane są prace artystów, którzy eksperymentują z formą, kolorem i strukturą, tworząc unikalne dzieła sztuki nowoczesnej. Oprócz wystaw odbywają się warsztaty, podczas których uczestnicy mogą spróbować swoich sił w malarstwie, rzeźbie czy instalacjach multimedialnych. Festiwal to także przestrzeń do rozmów o współczesnych trendach w sztuce, spotkania z artystami oraz wykłady ekspertów. To niepowtarzalna okazja, by odkryć nowe inspiracje i spojrzeć na sztukę z innej perspektywy.",
-                        Name = "Festiwal Sztuki",
-                        PhotoName = "festiwal_sztuki.png",
-                        ShortDescription = "Wystawy, instalacje i performanse! Odkryj nowoczesne formy sztuki i weź udział w kreatywnych warsztatach.",
-                        StartDate = new DateTime(2026, 11, 16, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -874,38 +363,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("EventId");
 
-                b.ToTable("Festival_Event");
-
-                b.HasData(
-                    new
+                b.ToTable("Festival_Event", t =>
                     {
-                        FestivalId = 1,
-                        EventId = 1
-                    },
-                    new
-                    {
-                        FestivalId = 1,
-                        EventId = 5
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        EventId = 2
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        EventId = 6
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        EventId = 4
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        EventId = 7
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -921,98 +381,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("PartnerId");
 
-                b.ToTable("Festival_Partner");
-
-                b.HasData(
-                    new
+                b.ToTable("Festival_Partner", t =>
                     {
-                        FestivalId = 1,
-                        PartnerId = 1
-                    },
-                    new
-                    {
-                        FestivalId = 1,
-                        PartnerId = 2
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        PartnerId = 1
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        PartnerId = 3
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        PartnerId = 2
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        PartnerId = 3
-                    },
-                    new
-                    {
-                        FestivalId = 1,
-                        PartnerId = 4
-                    },
-                    new
-                    {
-                        FestivalId = 1,
-                        PartnerId = 5
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        PartnerId = 4
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        PartnerId = 6
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        PartnerId = 5
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        PartnerId = 6
-                    },
-                    new
-                    {
-                        FestivalId = 1,
-                        PartnerId = 7
-                    },
-                    new
-                    {
-                        FestivalId = 1,
-                        PartnerId = 8
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        PartnerId = 7
-                    },
-                    new
-                    {
-                        FestivalId = 2,
-                        PartnerId = 9
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        PartnerId = 8
-                    },
-                    new
-                    {
-                        FestivalId = 3,
-                        PartnerId = 9
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -1058,7 +429,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("NUMERIC(3)");
 
                 b.Property<decimal>("RentalPricePerHour")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(5,2)");
 
                 b.Property<decimal?>("StageLength")
                     .HasColumnType("NUMERIC(4,2)");
@@ -1076,398 +447,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("HallTypeId");
 
-                b.ToTable("Hall");
-
-                b.HasData(
-                    new
+                b.ToTable("Hall", t =>
                     {
-                        Id = 1,
-                        DefaultId = 1,
-                        Floor = 2m,
-                        HallNr = 1,
-                        HallTypeId = 1,
-                        HallViewFileName = "sala_5_5_1.pdf",
-                        IsCopy = false,
-                        IsVisible = true,
-                        MaxNumberOfSeats = 255m,
-                        MaxNumberOfSeatsColumns = 15m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 120.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 7m,
-                        TotalLength = 22m,
-                        TotalWidth = 14m
-                    },
-                    new
-                    {
-                        Id = 2,
-                        DefaultId = 2,
-                        Floor = 1m,
-                        HallNr = 2,
-                        HallTypeId = 2,
-                        HallViewFileName = "sala_5_5_2.pdf",
-                        IsCopy = false,
-                        IsVisible = true,
-                        MaxNumberOfSeats = 150m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 150m,
-                        RentalPricePerHour = 89.99m,
-                        TotalLength = 22m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 3,
-                        DefaultId = 3,
-                        Floor = 2m,
-                        HallNr = 3,
-                        HallTypeId = 3,
-                        HallViewFileName = "sala_5_5_3.pdf",
-                        IsCopy = false,
-                        IsVisible = true,
-                        MaxNumberOfSeats = 60m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 6m,
-                        NumberOfSeats = 60m,
-                        RentalPricePerHour = 179.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 5.60m,
-                        TotalLength = 11m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 4,
-                        DefaultId = 4,
-                        Floor = 1m,
-                        HallNr = 4,
-                        HallTypeId = 4,
-                        HallViewFileName = "sala_5_5_4.pdf",
-                        IsCopy = false,
-                        IsVisible = true,
-                        MaxNumberOfSeats = 100m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 10m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 199.99m,
-                        StageLength = 6m,
-                        StageWidth = 7.20m,
-                        TotalLength = 17m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 5,
-                        DefaultId = 1,
-                        Floor = 2m,
-                        HallNr = 1,
-                        HallTypeId = 1,
-                        HallViewFileName = "sala_5_5_5.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 255m,
-                        MaxNumberOfSeatsColumns = 15m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 120.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 7m,
-                        TotalLength = 22m,
-                        TotalWidth = 14m
-                    },
-                    new
-                    {
-                        Id = 6,
-                        DefaultId = 2,
-                        Floor = 1m,
-                        HallNr = 2,
-                        HallTypeId = 2,
-                        HallViewFileName = "sala_5_5_6.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 150m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 150m,
-                        RentalPricePerHour = 89.99m,
-                        TotalLength = 22m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 7,
-                        DefaultId = 3,
-                        Floor = 2m,
-                        HallNr = 3,
-                        HallTypeId = 3,
-                        HallViewFileName = "sala_5_5_7.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 60m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 6m,
-                        NumberOfSeats = 60m,
-                        RentalPricePerHour = 179.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 5.60m,
-                        TotalLength = 11m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 8,
-                        DefaultId = 4,
-                        Floor = 1m,
-                        HallNr = 4,
-                        HallTypeId = 4,
-                        HallViewFileName = "sala_5_5_8.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 100m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 10m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 199.99m,
-                        StageLength = 6m,
-                        StageWidth = 7.20m,
-                        TotalLength = 17m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 9,
-                        DefaultId = 1,
-                        Floor = 2m,
-                        HallNr = 1,
-                        HallTypeId = 1,
-                        HallViewFileName = "sala_5_5_9.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 255m,
-                        MaxNumberOfSeatsColumns = 15m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 120.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 7m,
-                        TotalLength = 22m,
-                        TotalWidth = 14m
-                    },
-                    new
-                    {
-                        Id = 10,
-                        DefaultId = 2,
-                        Floor = 1m,
-                        HallNr = 2,
-                        HallTypeId = 2,
-                        HallViewFileName = "sala_5_5_10.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 150m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 150m,
-                        RentalPricePerHour = 89.99m,
-                        TotalLength = 22m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 11,
-                        DefaultId = 4,
-                        Floor = 1m,
-                        HallNr = 4,
-                        HallTypeId = 4,
-                        HallViewFileName = "sala_5_5_11.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 100m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 10m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 199.99m,
-                        StageLength = 6m,
-                        StageWidth = 7.20m,
-                        TotalLength = 17m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 12,
-                        DefaultId = 1,
-                        Floor = 2m,
-                        HallNr = 1,
-                        HallTypeId = 1,
-                        HallViewFileName = "sala_5_5_12.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 255m,
-                        MaxNumberOfSeatsColumns = 15m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 120.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 7m,
-                        TotalLength = 22m,
-                        TotalWidth = 14m
-                    },
-                    new
-                    {
-                        Id = 13,
-                        DefaultId = 2,
-                        Floor = 1m,
-                        HallNr = 2,
-                        HallTypeId = 2,
-                        HallViewFileName = "sala_5_5_13.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 150m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 150m,
-                        RentalPricePerHour = 89.99m,
-                        TotalLength = 22m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 14,
-                        DefaultId = 3,
-                        Floor = 2m,
-                        HallNr = 3,
-                        HallTypeId = 3,
-                        HallViewFileName = "sala_5_5_14.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 60m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 6m,
-                        NumberOfSeats = 60m,
-                        RentalPricePerHour = 179.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 5.60m,
-                        TotalLength = 11m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 15,
-                        DefaultId = 4,
-                        Floor = 1m,
-                        HallNr = 4,
-                        HallTypeId = 4,
-                        HallViewFileName = "sala_5_5_15.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 100m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 10m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 199.99m,
-                        StageLength = 6m,
-                        StageWidth = 7.20m,
-                        TotalLength = 17m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 16,
-                        DefaultId = 3,
-                        Floor = 2m,
-                        HallNr = 3,
-                        HallTypeId = 3,
-                        HallViewFileName = "sala_5_5_16.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 60m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 6m,
-                        NumberOfSeats = 60m,
-                        RentalPricePerHour = 179.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 5.60m,
-                        TotalLength = 11m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 17,
-                        DefaultId = 2,
-                        Floor = 1m,
-                        HallNr = 2,
-                        HallTypeId = 2,
-                        HallViewFileName = "sala_5_5_17.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 150m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 150m,
-                        RentalPricePerHour = 89.99m,
-                        TotalLength = 22m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 18,
-                        DefaultId = 1,
-                        Floor = 2m,
-                        HallNr = 1,
-                        HallTypeId = 1,
-                        HallViewFileName = "sala_5_5_18.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 255m,
-                        MaxNumberOfSeatsColumns = 15m,
-                        MaxNumberOfSeatsRows = 15m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 120.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 7m,
-                        TotalLength = 22m,
-                        TotalWidth = 14m
-                    },
-                    new
-                    {
-                        Id = 19,
-                        DefaultId = 3,
-                        Floor = 2m,
-                        HallNr = 3,
-                        HallTypeId = 3,
-                        HallViewFileName = "sala_5_5_19.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 60m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 6m,
-                        NumberOfSeats = 60m,
-                        RentalPricePerHour = 179.99m,
-                        StageLength = 4.40m,
-                        StageWidth = 5.60m,
-                        TotalLength = 11m,
-                        TotalWidth = 9m
-                    },
-                    new
-                    {
-                        Id = 20,
-                        DefaultId = 4,
-                        Floor = 1m,
-                        HallNr = 4,
-                        HallTypeId = 4,
-                        HallViewFileName = "sala_5_5_20.pdf",
-                        IsCopy = true,
-                        IsVisible = false,
-                        MaxNumberOfSeats = 100m,
-                        MaxNumberOfSeatsColumns = 10m,
-                        MaxNumberOfSeatsRows = 10m,
-                        NumberOfSeats = 100m,
-                        RentalPricePerHour = 199.99m,
-                        StageLength = 6m,
-                        StageWidth = 7.20m,
-                        TotalLength = 17m,
-                        TotalWidth = 9m
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -1480,10 +462,10 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("EndDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("HallId")
                     .HasColumnType("integer");
@@ -1498,21 +480,19 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean");
 
                 b.Property<decimal>("PaymentAmount")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(7,2)");
 
                 b.Property<PaymentType>("PaymentType")
-                    .HasColumnType("payment_method");
+                    .HasColumnType("\"PaymentMethod\"");
 
                 b.Property<NpgsqlRange<DateTime>>("Period")
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("tsrange")
-                    .HasComputedColumnSql("tsrange(\"StartDate\", \"EndDate\")", true);
+                    .HasColumnType("tstzrange");
 
                 b.Property<DateTime>("RentDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("StartDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("UserId")
                     .IsRequired()
@@ -1522,70 +502,11 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("HallId");
 
-                var index = b.HasIndex("Period");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "gist");
-
                 b.HasIndex("UserId");
 
-                b.ToTable("HallRent");
-
-                b.HasData(
-                    new
+                b.ToTable("HallRent", t =>
                     {
-                        Id = 1,
-                        EndDate = new DateTime(2026, 11, 13, 8, 0, 0, 0, DateTimeKind.Unspecified),
-                        HallId = 12,
-                        HallRentGuid = new Guid("48972d7a-ab0d-4827-bdd6-2002dc1f1e08"),
-                        HallRentPDFName = "wynajem_sali_1.pdf",
-                        IsDeleted = false,
-                        PaymentAmount = 899.99m,
-                        PaymentType = PaymentType.PayU,
-                        RentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        StartDate = new DateTime(2026, 11, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        UserId = "4"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        EndDate = new DateTime(2026, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified),
-                        HallId = 13,
-                        HallRentGuid = new Guid("3ad58762-60f0-4753-bdf7-c9c7e3eb775c"),
-                        HallRentPDFName = "wynajem_sali_2.pdf",
-                        IsDeleted = false,
-                        PaymentAmount = 699.99m,
-                        PaymentType = PaymentType.PayU,
-                        RentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        StartDate = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        UserId = "3"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        EndDate = new DateTime(2026, 11, 15, 2, 0, 0, 0, DateTimeKind.Unspecified),
-                        HallId = 14,
-                        HallRentGuid = new Guid("38daa558-0f6e-414a-913c-c500d41d5dc5"),
-                        HallRentPDFName = "wynajem_sali_3.pdf",
-                        IsDeleted = false,
-                        PaymentAmount = 399.99m,
-                        PaymentType = PaymentType.PayU,
-                        RentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        StartDate = new DateTime(2026, 11, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        UserId = "3"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        EndDate = new DateTime(2026, 11, 16, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        HallId = 15,
-                        HallRentGuid = new Guid("e690b490-7387-490c-89df-bd9eaf2cc36b"),
-                        HallRentPDFName = "wynajem_sali_4.pdf",
-                        IsDeleted = false,
-                        PaymentAmount = 150.99m,
-                        PaymentType = PaymentType.PayU,
-                        RentDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        StartDate = new DateTime(2026, 11, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        UserId = "2"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -1601,38 +522,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("AdditionalServicesId");
 
-                b.ToTable("HallRent_AdditionalServices");
-
-                b.HasData(
-                    new
+                b.ToTable("HallRent_AdditionalServices", t =>
                     {
-                        HallRentId = 2,
-                        AdditionalServicesId = 1
-                    },
-                    new
-                    {
-                        HallRentId = 2,
-                        AdditionalServicesId = 2
-                    },
-                    new
-                    {
-                        HallRentId = 2,
-                        AdditionalServicesId = 3
-                    },
-                    new
-                    {
-                        HallRentId = 3,
-                        AdditionalServicesId = 2
-                    },
-                    new
-                    {
-                        HallRentId = 4,
-                        AdditionalServicesId = 4
-                    },
-                    new
-                    {
-                        HallRentId = 4,
-                        AdditionalServicesId = 5
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -1645,7 +537,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Description")
                     .HasMaxLength(600)
@@ -1668,62 +560,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("HallType");
-
-                b.HasData(
-                    new
+                b.ToTable("HallType", t =>
                     {
-                        Id = 1,
-                        Description = "Nowoczesna sala kinowa, wyposażona w wysokiej jakości projektor oraz system nagłośnienia Dolby Digital. Idealna do projekcji filmów w różnych formatach, zapewniająca doskonałe wrażenia wizualne i dźwiękowe. Pomieszczenie jest przystosowane do projekcji 2D i 3D, z przestronnymi fotelami zapewniającymi komfort podczas długotrwałego seansu.",
-                        HallTypeGuid = new Guid("00000000-0000-0000-0000-000000000000"),
-                        IsDeleted = false,
-                        Name = "Sala filmowa",
-                        PhotoName = "filmowa.jpg"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        Description = "Sala koncertowa o najwyższej jakości akustyce, przeznaczona do organizacji koncertów, recitali i występów muzycznych. Wyposażona w profesjonalny system nagłośnienia i adaptację akustyczną, która zapewnia doskonałe warunki dźwiękowe dla artystów oraz publiczności. Przestronny design, komfortowe siedzenia oraz nowoczesne oświetlenie sprawiają, że jest to idealne miejsce do wydarzeń muzycznych.",
-                        HallTypeGuid = new Guid("00000000-0000-0000-0000-000000000000"),
-                        IsDeleted = false,
-                        Name = "Sala koncertowa",
-                        PhotoName = "koncertowa.jpg"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        Description = "Sala teatralna o wysokiej jakości akustyce i estetyce, przystosowana do organizacji spektakli teatralnych, przedstawień, recitalów oraz wydarzeń artystycznych. Wyposażona w profesjonalne oświetlenie sceniczne, nagłośnienie oraz przestronną scenę, która zapewnia doskonałą widoczność i akustykę. To przestrzeń, która sprzyja artystycznemu wyrazowi i tworzeniu niezapomnianych doznań dla widzów.",
-                        HallTypeGuid = new Guid("00000000-0000-0000-0000-000000000000"),
-                        IsDeleted = false,
-                        Name = "Sala teatralna",
-                        PhotoName = "teatralna.jpg"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        Description = "Przestronna sala wystawowa dedykowana organizacji wystaw, targów i ekspozycji artystycznych. Zapewnia dużą powierzchnię do prezentacji dzieł sztuki, rzemiosła i innych ekspozycji. Zmodernizowane oświetlenie i możliwość aranżacji przestrzeni pozwalają na profesjonalne wyeksponowanie dzieł. Jest to przestrzeń elastyczna, doskonała do organizacji wydarzeń kulturalnych i wystaw artystycznych.",
-                        HallTypeGuid = new Guid("00000000-0000-0000-0000-000000000000"),
-                        IsDeleted = false,
-                        Name = "Sala wystawowa",
-                        PhotoName = "wystawowa.jpg"
-                    },
-                    new
-                    {
-                        Id = 5,
-                        Description = "Sala ogólna to wszechstronna przestrzeń, która może być wykorzystana do różnorodnych wydarzeń, takich jak konferencje, szkolenia, spotkania biznesowe, czy kameralne wydarzenia kulturalne. Elastyczne ustawienie sali oraz nowoczesne wyposażenie audiowizualne sprawiają, że jest to idealne miejsce do organizacji wydarzeń o różnym charakterze. Wysoka jakość akustyki i komfortowe warunki zapewniają dogodną atmosferę.",
-                        HallTypeGuid = new Guid("00000000-0000-0000-0000-000000000000"),
-                        IsDeleted = false,
-                        Name = "Sala ogólna",
-                        PhotoName = "ogolna.jpg"
-                    },
-                    new
-                    {
-                        Id = 6,
-                        Description = "Sala konferencyjna dedykowana organizacji spotkań biznesowych, konferencji, prezentacji i seminariów. Wyposażona w nowoczesny sprzęt audiowizualny, systemy do wideokonferencji oraz przestronną salę, która pomieści większą liczbę uczestników. Komfortowe, ergonomiczne fotele i stół konferencyjny sprzyjają profesjonalnym spotkaniom, a elastyczne ustawienie sali pozwala dostosować ją do różnych formatów spotkań.",
-                        HallTypeGuid = new Guid("00000000-0000-0000-0000-000000000000"),
-                        IsDeleted = false,
-                        Name = "Sala konferencyjna",
-                        PhotoName = "konferencyjna.jpg"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -1739,220 +578,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("HallTypeId");
 
-                b.ToTable("HallType_Equipment");
-
-                b.HasData(
-                    new
+                b.ToTable("HallType_Equipment", t =>
                     {
-                        EquipmentId = 1,
-                        HallTypeId = 1
-                    },
-                    new
-                    {
-                        EquipmentId = 3,
-                        HallTypeId = 1
-                    },
-                    new
-                    {
-                        EquipmentId = 7,
-                        HallTypeId = 1
-                    },
-                    new
-                    {
-                        EquipmentId = 2,
-                        HallTypeId = 2
-                    },
-                    new
-                    {
-                        EquipmentId = 4,
-                        HallTypeId = 2
-                    },
-                    new
-                    {
-                        EquipmentId = 5,
-                        HallTypeId = 2
-                    },
-                    new
-                    {
-                        EquipmentId = 7,
-                        HallTypeId = 2
-                    },
-                    new
-                    {
-                        EquipmentId = 2,
-                        HallTypeId = 3
-                    },
-                    new
-                    {
-                        EquipmentId = 7,
-                        HallTypeId = 3
-                    },
-                    new
-                    {
-                        EquipmentId = 9,
-                        HallTypeId = 3
-                    },
-                    new
-                    {
-                        EquipmentId = 1,
-                        HallTypeId = 4
-                    },
-                    new
-                    {
-                        EquipmentId = 7,
-                        HallTypeId = 4
-                    },
-                    new
-                    {
-                        EquipmentId = 10,
-                        HallTypeId = 4
-                    },
-                    new
-                    {
-                        EquipmentId = 11,
-                        HallTypeId = 4
-                    },
-                    new
-                    {
-                        EquipmentId = 1,
-                        HallTypeId = 5
-                    },
-                    new
-                    {
-                        EquipmentId = 5,
-                        HallTypeId = 5
-                    },
-                    new
-                    {
-                        EquipmentId = 6,
-                        HallTypeId = 5
-                    },
-                    new
-                    {
-                        EquipmentId = 7,
-                        HallTypeId = 5
-                    },
-                    new
-                    {
-                        EquipmentId = 1,
-                        HallTypeId = 6
-                    },
-                    new
-                    {
-                        EquipmentId = 5,
-                        HallTypeId = 6
-                    },
-                    new
-                    {
-                        EquipmentId = 6,
-                        HallTypeId = 6
-                    },
-                    new
-                    {
-                        EquipmentId = 7,
-                        HallTypeId = 6
-                    },
-                    new
-                    {
-                        EquipmentId = 8,
-                        HallTypeId = 6
-                    });
-            });
-
-        modelBuilder.Entity("EventFlowAPI.DB.Entities.News", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("LongDescription")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<Guid>("NewsGuid")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("PhotoName")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<DateTime>("PublicationDate")
-                    .HasColumnType("timestamp without time zone");
-
-                b.Property<string>("ShortDescription")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<string>("Title")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.HasKey("Id");
-
-                b.ToTable("News");
-
-                b.HasData(
-                    new
-                    {
-                        Id = 1,
-                        LongDescription = "Finał konkursu artystycznego, który odbył się w naszym centrum, okazał się prawdziwym świętem sztuki. Udział wzięli artyści z różnych dziedzin: malarstwo, rzeźba, fotografia oraz sztuki wizualne. Każdy z uczestników miał okazję zaprezentować swoje dzieła przed szerszą publicznością, a także przed specjalnie powołaną komisją, składającą się z profesjonalistów z branży artystycznej. Zwycięzcy konkursu otrzymali nagrody pieniężne oraz profesjonalne wsparcie w dalszym rozwoju kariery artystycznej. Wydarzenie zakończyło się uroczystą galą, która na długo pozostanie w pamięci uczestników i widzów.",
-                        NewsGuid = new Guid("c771ea3f-aa24-45c9-9fde-76695d5eab1d"),
-                        PhotoName = "konkurs_artystyczny.png",
-                        PublicationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ShortDescription = "Z radością ogłaszamy finał naszego konkursu artystycznego, w którym uczestnicy rywalizowali w różnych kategoriach. Wydarzenie przyciągnęło wielu utalentowanych artystów. Zwycięzcy otrzymali cenne nagrody i wyróżnienia.",
-                        Title = "Finał konkursu artystycznego"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        LongDescription = "Koncert zespołu Lunar Vibes, który odbył się w naszej sali koncertowej, przyciągnął rzeszę miłośników muzyki alternatywnej i elektronicznej. Zespół, znany z dynamicznych i innowacyjnych brzmień, zapewnił publiczności niezapomniane przeżycia muzyczne. Dźwięki, które łączyły różnorodne gatunki muzyczne, wprowadziły słuchaczy w trans, a energetyzujące występy artystów zapewniły fantastyczną atmosferę. W trakcie koncertu widzowie mogli usłyszeć zarówno starsze utwory zespołu, jak i nowości, które dopiero mają trafić na nadchodzący album. Zespół zagrał przed pełną salą, a po wydarzeniu odbył się kameralny after party, podczas którego fani mieli okazję porozmawiać z artystami. Koncert Lunar Vibes był jednym z najważniejszych wydarzeń muzycznych w tym roku.",
-                        NewsGuid = new Guid("94ab03cd-63d8-4516-a45b-990351680077"),
-                        PhotoName = "koncert_lunar_vibes.png",
-                        PublicationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ShortDescription = "Zespół Lunar Vibes zachwycił publiczność podczas swojego koncertu w naszej sali koncertowej. Przenoszący w inny wymiar dźwięk, energetyzujący występ, który zapisał się na stałe w pamięci uczestników.",
-                        Title = "Relacja z koncertu zespołu Lunar Vibes"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        LongDescription = "Z radością ogłaszamy zakończenie modernizacji naszej sali koncertowej. Dzięki inwestycjom w nowoczesne technologie, poprawiliśmy zarówno akustykę, jak i komfort naszych gości. Wymieniono systemy nagłośnienia i oświetlenia, a także dostosowano przestrzeń do większych wydarzeń, takich jak koncerty, festiwale muzyczne czy transmisje na żywo. Zwiększona pojemność sali oraz nowoczesne fotele zapewniają wygodę i komfort nawet podczas długotrwałych wydarzeń. Ponadto wprowadziliśmy innowacyjne rozwiązania z zakresu multimediów, dzięki czemu organizacja eventów o zróżnicowanej tematyce stała się jeszcze łatwiejsza. Od teraz, nasza sala koncertowa oferuje jeszcze lepsze warunki dla artystów i publiczności. Zapraszamy do odwiedzenia nowego, odmienionego wnętrza.",
-                        NewsGuid = new Guid("253bc760-25d9-43ef-89dc-28453c96ef9a"),
-                        PhotoName = "modernizacja sali.png",
-                        PublicationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ShortDescription = "Nasza sala koncertowa zyskała nowy wygląd i nowoczesne wyposażenie, które pozwoli na organizację jeszcze lepszych wydarzeń muzycznych. Zapraszamy do odwiedzenia odnowionego wnętrza.",
-                        Title = "Modernizacja sali koncertowej"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        LongDescription = "Przygotowaliśmy wyjątkową ofertę dla naszych stałych i nowych gości. Tylko teraz oferujemy 20% zniżki na wszystkie karnety w sprzedaży. Karnet upoważnia do udziału w wydarzeniach organizowanych w naszym centrum przez najbliższy sezon. Oferujemy szeroką gamę wydarzeń, od koncertów, przez wystawy artystyczne, po spektakle teatralne. Zniżka dotyczy zarówno karnetów indywidualnych, jak i grupowych. To doskonała okazja, by zagwarantować sobie dostęp do najlepszych wydarzeń w atrakcyjnej cenie. Oferta jest ograniczona czasowo, dlatego warto się pospieszyć i skorzystać z tej wyjątkowej promocji, zanim będzie za późno.",
-                        NewsGuid = new Guid("457bb9e7-2489-4854-952c-b92c452a7e63"),
-                        PhotoName = "znizka.png",
-                        PublicationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ShortDescription = "Zachęcamy do zakupu karnetów na nadchodzące wydarzenia w naszym centrum. Tylko teraz oferujemy 20% zniżki na wszystkie karnety. To doskonała okazja, by nie przegapić żadnego z naszych wydarzeń.",
-                        Title = "Zniżka 20% na zakup karnetów"
-                    },
-                    new
-                    {
-                        Id = 5,
-                        LongDescription = "Noc Filmowa to wydarzenie, które przyciąga wszystkich miłośników dobrego kina. Podczas tego specjalnego wieczoru będziemy wyświetlać klasyki światowego kina, które na zawsze zapisały się w historii filmografii. Filmy będą prezentowane na dużym ekranie, a publiczność będzie miała okazję zobaczyć je w towarzystwie innych pasjonatów kina. Zadbaliśmy o wyjątkową atmosferę, w tym profesjonalne nagłośnienie i oświetlenie, by każda projekcja była niezapomnianym przeżyciem. To wydarzenie jest doskonałą okazją, by spędzić czas w gronie osób, które dzielą tę samą pasję do sztuki filmowej. Zapraszamy do wspólnego świętowania klasyki kina.",
-                        NewsGuid = new Guid("57da63cb-91af-4afb-9b3b-092f72620f75"),
-                        PhotoName = "noc_filmowa.png",
-                        PublicationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ShortDescription = "Zapraszamy na wyjątkowy wieczór z klasykami kina. Noc Filmowa to doskonała okazja, by obejrzeć kultowe filmy na dużym ekranie w towarzystwie innych miłośników kina.",
-                        Title = "Noc Filmowa z Klasykami Kina"
-                    },
-                    new
-                    {
-                        Id = 6,
-                        LongDescription = "Wernisaż wystawy pt. 'Nowe inspiracje' to wydarzenie, które łączy w sobie różne formy sztuki współczesnej. Na wystawie zaprezentowane zostaną prace artystów z różnych dziedzin: malarstwo, fotografia, rzeźba oraz multimedia. Każdy z artystów pokaże swoje najnowsze dzieła, które są wynikiem ich poszukiwań i eksperymentów artystycznych. Wystawa daje możliwość zobaczenia sztuki w jej najnowszej odsłonie i odkrycia nowych, świeżych inspiracji. Wernisaż to doskonała okazja, by spotkać się z twórcami, porozmawiać o ich pracy i zbliżyć się do współczesnej sztuki. Wydarzenie odbędzie się w naszej przestronnej galerii, która doskonale nadaje się do prezentacji tego typu wystaw.",
-                        NewsGuid = new Guid("8bb51e9e-1807-48b8-b48b-5eb6cfa04980"),
-                        PhotoName = "wernisaz.png",
-                        PublicationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ShortDescription = "Zapraszamy na wernisaż wystawy 'Nowe inspiracje'. Artyści z różnych dziedzin sztuki zaprezentują swoje najnowsze prace. To doskonała okazja, by odkryć świeże spojrzenie na współczesną sztukę.",
-                        Title = "Wernisaż: Nowe inspiracje"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -1965,13 +593,13 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
 
                 b.Property<PartnerKind>("Kind")
-                    .HasColumnType("partner_kind");
+                    .HasColumnType("\"PartnerKind\"");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -1987,134 +615,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Partner");
-
-                b.HasData(
-                    new
+                b.ToTable("Partner", t =>
                     {
-                        Id = 1,
-                        IsDeleted = false,
-                        Kind = PartnerKind.MediaPatron,
-                        Name = "Gazeta Nowoczesna",
-                        PartnerGuid = new Guid("ae371ef5-1408-4a99-9df5-c02da3894a64"),
-                        PhotoName = "gazeta_nowoczesna.png"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        IsDeleted = false,
-                        Kind = PartnerKind.MediaPatron,
-                        Name = "Nowy świat TV",
-                        PartnerGuid = new Guid("1888ac98-9879-49d8-b5a0-a9bdedf65b79"),
-                        PhotoName = "nowy_swiat.png"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        IsDeleted = false,
-                        Kind = PartnerKind.MediaPatron,
-                        Name = "Tygodnik Nowiny",
-                        PartnerGuid = new Guid("21721629-b1aa-4fd0-8fce-689d78d6c326"),
-                        PhotoName = "tygodnik_nowiny.png"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Organizer,
-                        Name = "EventFlow",
-                        PartnerGuid = new Guid("4656853b-fbf1-4407-8a15-9f60fe367343"),
-                        PhotoName = "eventflow.png"
-                    },
-                    new
-                    {
-                        Id = 5,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Organizer,
-                        Name = "Snowflake",
-                        PartnerGuid = new Guid("175c000d-26c4-4519-b49d-c9d1d7935699"),
-                        PhotoName = "snowflake.png"
-                    },
-                    new
-                    {
-                        Id = 6,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Organizer,
-                        Name = "Aura",
-                        PartnerGuid = new Guid("d044fdef-73a3-4f97-962f-d85e36760f4e"),
-                        PhotoName = "aura.png"
-                    },
-                    new
-                    {
-                        Id = 7,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Sponsor,
-                        Name = "Basel",
-                        PartnerGuid = new Guid("423d7369-b70c-4471-97a8-968d001718a7"),
-                        PhotoName = "basel.png"
-                    },
-                    new
-                    {
-                        Id = 8,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Sponsor,
-                        Name = "Vision",
-                        PartnerGuid = new Guid("6ba10301-43f6-4207-835c-15f03d7904c7"),
-                        PhotoName = "vision.png"
-                    },
-                    new
-                    {
-                        Id = 9,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Sponsor,
-                        Name = "Waveless",
-                        PartnerGuid = new Guid("ca9f16d2-cfa6-47dc-9aff-a0821ce6bf79"),
-                        PhotoName = "waveless.png"
-                    },
-                    new
-                    {
-                        Id = 10,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Partner,
-                        Name = "Basel",
-                        PartnerGuid = new Guid("8e0ab6f0-ebbd-4d96-ae19-574b276e985c"),
-                        PhotoName = "basel.png"
-                    },
-                    new
-                    {
-                        Id = 11,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Partner,
-                        Name = "Aura",
-                        PartnerGuid = new Guid("fa1fefc3-3a92-4162-a5cc-30aafea11323"),
-                        PhotoName = "aura.png"
-                    },
-                    new
-                    {
-                        Id = 12,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Partner,
-                        Name = "Vision",
-                        PartnerGuid = new Guid("bb243a20-bf87-4534-b9b2-a994004f00c4"),
-                        PhotoName = "vision.png"
-                    },
-                    new
-                    {
-                        Id = 13,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Partner,
-                        Name = "Snowflake",
-                        PartnerGuid = new Guid("2a1dbe6b-42f3-4fec-ab63-dffba70184b7"),
-                        PhotoName = "snowflake.png"
-                    },
-                    new
-                    {
-                        Id = 14,
-                        IsDeleted = false,
-                        Kind = PartnerKind.Partner,
-                        Name = "Waveless",
-                        PartnerGuid = new Guid("20f68122-1bdf-4881-8ce4-f808701648a5"),
-                        PhotoName = "waveless.png"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -2127,10 +630,10 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("EndDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int?>("EventPassId")
                     .HasColumnType("integer");
@@ -2139,24 +642,22 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean");
 
                 b.Property<decimal>("PaymentAmount")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(7,2)");
 
                 b.Property<PaymentType>("PaymentType")
-                    .HasColumnType("payment_method");
+                    .HasColumnType("\"PaymentMethod\"");
 
                 b.Property<NpgsqlRange<DateTime>>("Period")
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("tsrange")
-                    .HasComputedColumnSql("tsrange(\"StartDate\", \"EndDate\")", true);
+                    .HasColumnType("tstzrange");
 
                 b.Property<DateTime>("ReservationDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("ReservationGuid")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime>("StartDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("TicketId")
                     .HasColumnType("integer");
@@ -2168,13 +669,13 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<decimal>("TotalAdditionalPaymentAmount")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(6,2)");
 
                 b.Property<decimal>("TotalAddtionalPaymentPercentage")
                     .HasColumnType("NUMERIC(5,2)");
 
                 b.Property<decimal>("TotalDiscount")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(7,2)");
 
                 b.Property<string>("UserId")
                     .IsRequired()
@@ -2184,160 +685,13 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("EventPassId");
 
-                var index = b.HasIndex("Period");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "gist");
-
                 b.HasIndex("TicketId");
 
                 b.HasIndex("UserId");
 
-                b.ToTable("Reservation");
-
-                b.HasData(
-                    new
+                b.ToTable("Reservation", t =>
                     {
-                        Id = 1,
-                        EndDate = new DateTime(2026, 11, 13, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 24.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("53538b58-f885-4f4a-b675-a4aa4063ccf3"),
-                        StartDate = new DateTime(2026, 11, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 1,
-                        TicketImagesFolder = "53538b58-f885-4f4a-b675-a4aa4063ccf3",
-                        TicketPDFFileName = "eventflow_bilet_test_53538b58-f885-4f4a-b675-a4aa4063ccf3.pdf",
-                        TotalAdditionalPaymentAmount = 2.5m,
-                        TotalAddtionalPaymentPercentage = 10m,
-                        TotalDiscount = 0m,
-                        UserId = "4"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        EndDate = new DateTime(2026, 11, 14, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 34.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("ed8b9230-223b-4609-8d13-aa6017edad09"),
-                        StartDate = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 2,
-                        TicketImagesFolder = "ed8b9230-223b-4609-8d13-aa6017edad09",
-                        TicketPDFFileName = "eventflow_bilet_test_ed8b9230-223b-4609-8d13-aa6017edad09.pdf",
-                        TotalAdditionalPaymentAmount = 0m,
-                        TotalAddtionalPaymentPercentage = 0m,
-                        TotalDiscount = 0m,
-                        UserId = "2"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        EndDate = new DateTime(2026, 11, 15, 2, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 29.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("f9a076c4-3475-4a28-a60c-6e0e3c03731a"),
-                        StartDate = new DateTime(2026, 11, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 3,
-                        TicketImagesFolder = "f9a076c4-3475-4a28-a60c-6e0e3c03731a",
-                        TicketPDFFileName = "eventflow_bilet_test_f9a076c4-3475-4a28-a60c-6e0e3c03731a.pdf",
-                        TotalAdditionalPaymentAmount = 7.5m,
-                        TotalAddtionalPaymentPercentage = 25m,
-                        TotalDiscount = 0m,
-                        UserId = "3"
-                    },
-                    new
-                    {
-                        Id = 4,
-                        EndDate = new DateTime(2026, 11, 16, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 19.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("de1d6773-f027-4888-996a-0296e5c52708"),
-                        StartDate = new DateTime(2026, 11, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 4,
-                        TicketImagesFolder = "de1d6773-f027-4888-996a-0296e5c52708",
-                        TicketPDFFileName = "eventflow_bilet_test_de1d6773-f027-4888-996a-0296e5c52708.pdf",
-                        TotalAdditionalPaymentAmount = 0m,
-                        TotalAddtionalPaymentPercentage = 0m,
-                        TotalDiscount = 0m,
-                        UserId = "3"
-                    },
-                    new
-                    {
-                        Id = 5,
-                        EndDate = new DateTime(2026, 11, 13, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 19.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("0b74ec7b-933b-4163-afa5-e0997681dccd"),
-                        StartDate = new DateTime(2026, 11, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 5,
-                        TicketImagesFolder = "0b74ec7b-933b-4163-afa5-e0997681dccd",
-                        TicketPDFFileName = "eventflow_bilet_test_0b74ec7b-933b-4163-afa5-e0997681dccd.pdf",
-                        TotalAdditionalPaymentAmount = 2m,
-                        TotalAddtionalPaymentPercentage = 10m,
-                        TotalDiscount = 0m,
-                        UserId = "2"
-                    },
-                    new
-                    {
-                        Id = 6,
-                        EndDate = new DateTime(2026, 12, 13, 1, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 19.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("0b74ec7b-933b-4163-afa5-e0997681dccd"),
-                        StartDate = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 6,
-                        TicketImagesFolder = "0b74ec7b-933b-4163-afa5-e0997681dccd",
-                        TicketPDFFileName = "eventflow_bilet_test_0b74ec7b-933b-4163-afa5-e0997681dccd.pdf",
-                        TotalAdditionalPaymentAmount = 2m,
-                        TotalAddtionalPaymentPercentage = 10m,
-                        TotalDiscount = 0m,
-                        UserId = "2"
-                    },
-                    new
-                    {
-                        Id = 7,
-                        EndDate = new DateTime(2026, 11, 14, 3, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 29.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("806cade1-2685-43dc-8cfc-682fc4229db6"),
-                        StartDate = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 7,
-                        TicketImagesFolder = "806cade1-2685-43dc-8cfc-682fc4229db6",
-                        TicketPDFFileName = "eventflow_bilet_test_806cade1-2685-43dc-8cfc-682fc4229db6.pdf",
-                        TotalAdditionalPaymentAmount = 0m,
-                        TotalAddtionalPaymentPercentage = 0m,
-                        TotalDiscount = 0m,
-                        UserId = "2"
-                    },
-                    new
-                    {
-                        Id = 8,
-                        EndDate = new DateTime(2026, 12, 15, 2, 0, 0, 0, DateTimeKind.Unspecified),
-                        IsDeleted = false,
-                        PaymentAmount = 29.99m,
-                        PaymentType = PaymentType.PayU,
-                        ReservationDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        ReservationGuid = new Guid("806cade1-2685-43dc-8cfc-682fc4229db6"),
-                        StartDate = new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        TicketId = 8,
-                        TicketImagesFolder = "806cade1-2685-43dc-8cfc-682fc4229db6",
-                        TicketPDFFileName = "eventflow_bilet_test_806cade1-2685-43dc-8cfc-682fc4229db6.pdf",
-                        TotalAdditionalPaymentAmount = 0m,
-                        TotalAddtionalPaymentPercentage = 0m,
-                        TotalDiscount = 0m,
-                        UserId = "2"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -2353,48 +707,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("SeatId");
 
-                b.ToTable("Reservation_Seat");
-
-                b.HasData(
-                    new
+                b.ToTable("Reservation_Seat", t =>
                     {
-                        ReservationId = 8,
-                        SeatId = 20
-                    },
-                    new
-                    {
-                        ReservationId = 3,
-                        SeatId = 14
-                    },
-                    new
-                    {
-                        ReservationId = 1,
-                        SeatId = 26
-                    },
-                    new
-                    {
-                        ReservationId = 5,
-                        SeatId = 29
-                    },
-                    new
-                    {
-                        ReservationId = 6,
-                        SeatId = 33
-                    },
-                    new
-                    {
-                        ReservationId = 2,
-                        SeatId = 38
-                    },
-                    new
-                    {
-                        ReservationId = 7,
-                        SeatId = 41
-                    },
-                    new
-                    {
-                        ReservationId = 4,
-                        SeatId = 46
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -2433,723 +748,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("SeatTypeId");
 
-                b.ToTable("Seat");
-
-                b.HasData(
-                    new
+                b.ToTable("Seat", t =>
                     {
-                        Id = 1,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 1,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 2,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 1,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 3,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 1,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 4,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 1,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 5,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 2,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 6,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 2,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 7,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 2,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 8,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 2,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 9,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 3,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 10,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 3,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 11,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 3,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 12,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 3,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 13,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 4,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 14,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 5,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 15,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 5,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 16,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 5,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 17,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 5,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 18,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 9,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 19,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 9,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 20,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 9,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 21,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 9,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 22,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 12,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 23,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 12,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 24,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 12,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 25,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 12,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 26,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 6,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 27,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 6,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 28,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 6,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 29,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 6,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 30,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 10,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 31,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 10,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 32,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 10,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 33,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 10,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 34,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 13,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 35,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 13,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 36,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 13,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 37,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 13,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 38,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 7,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 39,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 7,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 40,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 7,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 41,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 7,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 42,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 14,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 43,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 14,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 44,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 14,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 45,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 14,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 46,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 8,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 47,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 11,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 48,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 15,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 49,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 16,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 50,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 16,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 51,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 16,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 52,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 16,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 53,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 17,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 54,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 17,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 55,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 17,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 56,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 17,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 57,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 18,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 58,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 18,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 59,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 18,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 60,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 18,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 61,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 19,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 62,
-                        Column = 2m,
-                        GridColumn = 2m,
-                        GridRow = 1m,
-                        HallId = 19,
-                        Row = 1m,
-                        SeatNr = 2m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 63,
-                        Column = 3m,
-                        GridColumn = 3m,
-                        GridRow = 1m,
-                        HallId = 19,
-                        Row = 1m,
-                        SeatNr = 3m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 64,
-                        Column = 4m,
-                        GridColumn = 4m,
-                        GridRow = 1m,
-                        HallId = 19,
-                        Row = 1m,
-                        SeatNr = 4m,
-                        SeatTypeId = 3
-                    },
-                    new
-                    {
-                        Id = 65,
-                        Column = 1m,
-                        GridColumn = 1m,
-                        GridRow = 1m,
-                        HallId = 20,
-                        Row = 1m,
-                        SeatNr = 1m,
-                        SeatTypeId = 3
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -3162,10 +763,11 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<decimal>("AddtionalPaymentPercentage")
-                    .HasColumnType("percentage");
+                    .HasColumnType("NUMERIC(4,2)")
+                    .HasColumnName("AdditionalPaymentPercentage");
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Description")
                     .HasMaxLength(400)
@@ -3185,35 +787,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("SeatType");
-
-                b.HasData(
-                    new
+                b.ToTable("SeatType", t =>
                     {
-                        Id = 1,
-                        AddtionalPaymentPercentage = 25.00m,
-                        Description = "Opis miejsca VIP",
-                        IsDeleted = false,
-                        Name = "Miejsce VIP",
-                        SeatColor = "#9803fc"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        AddtionalPaymentPercentage = 10.00m,
-                        Description = "Opis miejsca klasy premium",
-                        IsDeleted = false,
-                        Name = "Miejsce klasy premium",
-                        SeatColor = "#ffa600"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        AddtionalPaymentPercentage = 0.00m,
-                        Description = "Opis miejsca zwykłego",
-                        IsDeleted = false,
-                        Name = "Miejsce zwykłe",
-                        SeatColor = "#039aff"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -3226,7 +802,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("EventId")
                     .HasColumnType("integer");
@@ -3238,7 +814,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean");
 
                 b.Property<decimal>("Price")
-                    .HasColumnType("money_amount");
+                    .HasColumnType("NUMERIC(5,2)");
 
                 b.Property<int>("TicketTypeId")
                     .HasColumnType("integer");
@@ -3251,108 +827,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("TicketTypeId");
 
-                b.ToTable("Ticket");
-
-                b.HasData(
-                    new
+                b.ToTable("Ticket", t =>
                     {
-                        Id = 1,
-                        EventId = 1,
-                        IsDeleted = false,
-                        Price = 24.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 2,
-                        EventId = 2,
-                        IsDeleted = false,
-                        Price = 34.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 3,
-                        EventId = 3,
-                        IsDeleted = false,
-                        Price = 29.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 4,
-                        EventId = 4,
-                        IsDeleted = false,
-                        Price = 19.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 5,
-                        EventId = 1,
-                        FestivalId = 1,
-                        IsDeleted = false,
-                        Price = 19.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 6,
-                        EventId = 5,
-                        FestivalId = 1,
-                        IsDeleted = false,
-                        Price = 19.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 7,
-                        EventId = 2,
-                        FestivalId = 2,
-                        IsDeleted = false,
-                        Price = 29.99m,
-                        TicketTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 8,
-                        EventId = 6,
-                        FestivalId = 2,
-                        IsDeleted = false,
-                        Price = 29.99m,
-                        TicketTypeId = 2
-                    },
-                    new
-                    {
-                        Id = 9,
-                        EventId = 5,
-                        IsDeleted = false,
-                        Price = 24.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 10,
-                        EventId = 6,
-                        IsDeleted = false,
-                        Price = 32.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 11,
-                        EventId = 7,
-                        IsDeleted = false,
-                        Price = 34.99m,
-                        TicketTypeId = 1
-                    },
-                    new
-                    {
-                        Id = 12,
-                        EventId = 8,
-                        IsDeleted = false,
-                        Price = 19.99m,
-                        TicketTypeId = 1
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -3365,7 +842,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime?>("DeleteDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
@@ -3377,26 +854,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("TicketType");
-
-                b.HasData(
-                    new
+                b.ToTable("TicketType", t =>
                     {
-                        Id = 1,
-                        IsDeleted = false,
-                        Name = "Bilet normalny"
-                    },
-                    new
-                    {
-                        Id = 2,
-                        IsDeleted = false,
-                        Name = "Bilet ulgowy"
-                    },
-                    new
-                    {
-                        Id = 3,
-                        IsDeleted = false,
-                        Name = "Bilet rodzinny"
+                        t.ExcludeFromMigrations();
                     });
             });
 
@@ -3410,7 +870,7 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(50)");
 
                 b.Property<DateTime>("DateOfBirth")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Email")
                     .IsRequired()
@@ -3441,10 +901,10 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<DateTime>("RegisteredDate")
-                    .HasColumnType("timestamp without time zone");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Roles>("Role")
-                    .HasColumnType("user_role");
+                    .HasColumnType("\"UserRole\"");
 
                 b.Property<string>("Street")
                     .HasMaxLength(50)
@@ -3464,96 +924,9 @@ partial class PostgresContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Email")
                     .IsUnique();
 
-                b.ToTable("Users");
-
-                b.HasData(
-                    new
+                b.ToTable("Users", t =>
                     {
-                        Id = "1",
-                        City = "Warszawa",
-                        DateOfBirth = new DateTime(2000, 4, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Email = "admin@gmail.com",
-                        FlatNumber = 14m,
-                        HouseNumber = 12m,
-                        Name = "Admin",
-                        PasswordHash = "AQAAAAIAAYagAAAAEGuGsnP/NPzhnWuATv9aP1dULQrjmPSUU5Lnaftfuse3AiOfXJXbIF7N3Cad2JluJQ==",
-                        PhoneNumber = "789456123",
-                        PhotoName = "admin.jpg",
-                        RegisteredDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Role = Roles.Admin,
-                        Street = "Wesoła",
-                        Surname = "Admin",
-                        ZipCode = "15-264"
-                    },
-                    new
-                    {
-                        Id = "2",
-                        City = "Poznań",
-                        DateOfBirth = new DateTime(1985, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Email = "mateusz.strapczuk2@gmail.com",
-                        FlatNumber = 31m,
-                        HouseNumber = 10m,
-                        Name = "Mateusz2",
-                        PasswordHash = "AQAAAAIAAYagAAAAENRzXjomXhbu4D9ZcYubXQOOyo5yl/gp6gjzTvWYGyFWB4zpo6txFqMrRYmWzxh/ow==",
-                        PhoneNumber = "123456789",
-                        PhotoName = "user2.jpg",
-                        RegisteredDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Role = Roles.User,
-                        Street = "Wiejska",
-                        Surname = "Strapczuk2",
-                        ZipCode = "01-342"
-                    },
-                    new
-                    {
-                        Id = "3",
-                        City = "Białystok",
-                        DateOfBirth = new DateTime(1979, 12, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Email = "mateusz.strapczuk3@gmail.com",
-                        FlatNumber = 21m,
-                        HouseNumber = 7m,
-                        Name = "Mateusz3",
-                        PasswordHash = "AQAAAAIAAYagAAAAEE4HQIVivtuLYM4Fwd7P462tG2SscYZwnvDj07rYCz755XCB3O7mDcjtHBT+fdeSrQ==",
-                        PhoneNumber = "147852369",
-                        PhotoName = "user3.jpg",
-                        RegisteredDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Role = Roles.User,
-                        Street = "Pogodna",
-                        Surname = "Strapczuk3",
-                        ZipCode = "14-453"
-                    },
-                    new
-                    {
-                        Id = "4",
-                        City = "Warszawa",
-                        DateOfBirth = new DateTime(1979, 12, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Email = "mateusz.strapczuk4@gmail.com",
-                        FlatNumber = 42m,
-                        HouseNumber = 21m,
-                        Name = "Mateusz4",
-                        PasswordHash = "AQAAAAIAAYagAAAAEEsid3fU3R/GHG+IT0hkHQLU1yIbx7kE6ZQ2IMX7/ZGpkmvhNZ4UojrRpKJALHM1Aw==",
-                        PhoneNumber = "147852369",
-                        PhotoName = "user4.jpg",
-                        RegisteredDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Role = Roles.User,
-                        Street = "Słoneczna",
-                        Surname = "Strapczuk4",
-                        ZipCode = "14-453"
-                    },
-                    new
-                    {
-                        Id = "5",
-                        City = "",
-                        DateOfBirth = new DateTime(1979, 12, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Email = "mateusz.strapczuk1@gmail.com",
-                        Name = "Mateusz",
-                        PasswordHash = "AQAAAAIAAYagAAAAEO8tEn3je5QrqtBhReVLDGGi49kxRWDYNbrMJVhZ7nwzH3X1XYcNckGnHN7p5NnTqg==",
-                        PhoneNumber = "",
-                        PhotoName = "user5.jpg",
-                        RegisteredDate = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                        Role = Roles.User,
-                        Street = "",
-                        Surname = "Strapczuk",
-                        ZipCode = ""
+                        t.ExcludeFromMigrations();
                     });
             });
 

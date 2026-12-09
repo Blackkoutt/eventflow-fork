@@ -28,11 +28,13 @@ namespace EventFlowAPI.Data.Postgres.Context
         public DbSet<SeatType> SeatType { get; set; }
         public DbSet<Reservation_Seat> Reservation_Seat { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<FAQ> FAQ { get; set; }
+        public DbSet<News> News { get; set; }
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Properties<DateTime>().HaveColumnType("timestamp without time zone").HaveConversion<UnspecifiedDateTimeConverter>();
-            configurationBuilder.Properties<DateTime?>().HaveColumnType("timestamp without time zone").HaveConversion<UnspecifiedDateTimeConverter>();
+            configurationBuilder.Properties<DateTime>().HaveColumnType("timestamp without time zone").HaveConversion<ClockTimeConverter>();
+            configurationBuilder.Properties<DateTime?>().HaveColumnType("timestamp without time zone").HaveConversion<ClockTimeConverter>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -42,9 +44,7 @@ namespace EventFlowAPI.Data.Postgres.Context
             modelBuilder.AddEntitiesPrimaryKeys();
             modelBuilder.AddEntitiesConstraints();
             modelBuilder.AddManyToManyRelations();
-            modelBuilder.AddPostgresDomains();
-            modelBuilder.AddPostgresPeriods();
-            modelBuilder.Seed();
+            modelBuilder.AddPostgresSchemaMapping();
         }
     }
 }

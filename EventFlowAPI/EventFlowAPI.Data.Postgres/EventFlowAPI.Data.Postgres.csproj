@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Migrations\Sql\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\EventFlowAPI.DB\EventFlowAPI.DB.csproj" />
     <ProjectReference Include="..\EventFlowAPI.Logic\EventFlowAPI.Logic.csproj" />
     <ProjectReference Include="..\EventFlowAPI.Data.EfCore\EventFlowAPI.Data.EfCore.csproj" />

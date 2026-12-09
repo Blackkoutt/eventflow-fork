@@ -4,6 +4,7 @@ using EventFlowAPI.Data.Postgres.Repositories;
 using EventFlowAPI.Logic.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Npgsql.NameTranslation;
 using EventFlowAPI.DB.Entities.Enums;
 
@@ -23,10 +24,11 @@ namespace EventFlowAPI.Data.Postgres
 
         internal static DbContextOptionsBuilder UsePostgres(this DbContextOptionsBuilder options, string connectionString)
         {
-            return options.UseNpgsql(connectionString, npgsql => npgsql
-                .MapEnum<Roles>("user_role", nameTranslator: EnumNameTranslator)
-                .MapEnum<PartnerKind>("partner_kind", nameTranslator: EnumNameTranslator)
-                .MapEnum<PaymentType>("payment_method", nameTranslator: EnumNameTranslator));
+            var connection = new NpgsqlConnectionStringBuilder(connectionString) { SearchPath = "app,public", Timezone = "UTC" };
+            return options.UseNpgsql(connection.ConnectionString, npgsql => npgsql
+                .MapEnum<Roles>("UserRole", nameTranslator: EnumNameTranslator)
+                .MapEnum<PartnerKind>("PartnerKind", nameTranslator: EnumNameTranslator)
+                .MapEnum<PaymentType>("PaymentMethod", nameTranslator: EnumNameTranslator));
         }
     }
 }
