@@ -12,18 +12,18 @@ namespace EventFlowAPI.AppHost.Extensions
             var options = builder.Configuration.GetConfiguration<DatabaseOptions>(DatabaseOptions.Section);
 
             var api = builder.AddDotnetProject("api", "../EventFlowAPI/EventFlowAPI.csproj")
-                .WithEnvironment("Database__Provider", options.Provider)
+                .WithEnvironment("Database__Provider", options.Provider.ToString())
                 .WithEnvironment("Database__Initialize", "true")
                 .WithSwaggerLink()
                 .WithHttpHealthCheck("/health")
                 .WithExternalHttpEndpoints();
 
-            return options.Provider.ToLowerInvariant() switch
+            return options.Provider switch
             {
-                "sqlserver" => api.WithReference(databases.SqlServer).WaitFor(databases.SqlServer),
-                "postgresql" => api.WithReference(databases.PostgreSql).WaitFor(databases.PostgreSql),
-                "mongodb" => api.WithReference(databases.MongoDb).WaitFor(databases.MongoDb),
-                _ => throw new InvalidOperationException($"Unknown database provider '{options.Provider}'. Allowed values: SqlServer, PostgreSql, MongoDb.")
+                DatabaseProvider.SqlServer => api.WithReference(databases.SqlServer).WaitFor(databases.SqlServer),
+                DatabaseProvider.PostgreSql => api.WithReference(databases.PostgreSql).WaitFor(databases.PostgreSql),
+                DatabaseProvider.MongoDb => api.WithReference(databases.MongoDb).WaitFor(databases.MongoDb),
+                _ => throw new InvalidOperationException($"Unknown database provider '{options.Provider}'.")
             };
         }
 

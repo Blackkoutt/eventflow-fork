@@ -4,6 +4,6 @@ namespace EventFlowAPI.AppHost.Configuration
     {
         public const string Section = "Database";
 
-        public string Provider { get; init; } = "";
+        public DatabaseProvider Provider { get; init; }
     }
 }
