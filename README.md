@@ -17,7 +17,7 @@ W konsoli pojawi się link do dashboardu Aspire. Uruchamiane zasoby:
 | `mongodb` / `MongoEventFlowDB` | MongoDB (NoSQL, implementacja w bloku 10) | link w dashboardzie |
 | `dbgate` | UI do zarządzania wszystkimi trzema bazami | http://localhost:3000 |
 | `api` | EventFlowAPI (Swagger) | https://localhost:7229/swagger |
-| `client` | Front (Vite) | http://localhost:5173 |
+| `client` | Front (Vite, certyfikat deweloperski .NET) | https://localhost:5173 |
 
 ## Wybór bazy
 

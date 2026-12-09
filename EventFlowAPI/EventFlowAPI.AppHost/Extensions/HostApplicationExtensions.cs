@@ -33,8 +33,13 @@ namespace EventFlowAPI.AppHost.Extensions
 
             builder.AddViteApp("client", "../../EventFlowClient")
                 .WithNpm()
-                .WithEndpoint("http", endpoint => endpoint.Port = options.Port)
-                .WithEnvironment("VITE_API_URL", ReferenceExpression.Create($"{api.GetEndpoint("http")}/api"))
+                .WithHttpsDeveloperCertificate()
+                .WithEndpoint("http", endpoint =>
+                {
+                    endpoint.UriScheme = "https";
+                    endpoint.Port = options.Port;
+                })
+                .WithEnvironment("VITE_API_URL", ReferenceExpression.Create($"{api.GetEndpoint("https")}/api"))
                 .WithReference(api)
                 .WaitFor(api);
         }
