@@ -304,11 +304,13 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                     hallId = hallRentRequestDto.HallId;
                     additionalServicesIds = hallRentRequestDto.AdditionalServicesIds;
                     startDate = hallRentRequestDto.StartDate;
+                    endDate = hallRentRequestDto.EndDate;
                     break;
                 case UpdateHallRentRequestDto updateHallRentRequestDto:
                     paymentTypeId = 1;
                     hallId = updateHallRentRequestDto.HallId;
                     additionalServicesIds = updateHallRentRequestDto.AdditionalServicesIds;
+                    startDate = updateHallRentRequestDto.StartDate;
                     endDate = updateHallRentRequestDto.EndDate;
                     break;
                 default:

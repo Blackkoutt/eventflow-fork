@@ -31,8 +31,8 @@ namespace EventFlowAPI.Data.Postgres.Context
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Properties<DateTime>().HaveColumnType("timestamp without time zone");
-            configurationBuilder.Properties<DateTime?>().HaveColumnType("timestamp without time zone");
+            configurationBuilder.Properties<DateTime>().HaveColumnType("timestamp without time zone").HaveConversion<UnspecifiedDateTimeConverter>();
+            configurationBuilder.Properties<DateTime?>().HaveColumnType("timestamp without time zone").HaveConversion<UnspecifiedDateTimeConverter>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
