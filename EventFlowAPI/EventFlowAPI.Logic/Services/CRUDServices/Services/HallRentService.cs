@@ -223,7 +223,7 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                 StartDate = requestDto.StartDate,
                 EndDate = requestDto.EndDate,
                 RentDate = DateTime.Now,
-                PaymentAmount = CalculatePaymentAmount(requestDto, hall, additionalServices),
+                PaymentAmount = CalculatePaymentAmount(requestDto.StartDate, requestDto.EndDate, hall.RentalPricePerHour, additionalServices),
                 PaymentType = PaymentType.PayU,
                 HallId = hall.Id,
                 UserId = userId,
@@ -233,11 +233,11 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Result<HallRent>.Success(hallRent);
         }
 
-        private decimal CalculatePaymentAmount(HallRentRequestDto requestDto, Hall hall, IEnumerable<AdditionalServices> additionalServices)
+        private static decimal CalculatePaymentAmount(DateTime startDate, DateTime endDate, decimal rentalPricePerHour, IEnumerable<AdditionalServices> additionalServices)
         {
-            var rentDuration = requestDto.EndDate - requestDto.StartDate;
+            var rentDuration = endDate - startDate;
             var totalHoursRent = (int)Math.Ceiling(rentDuration.TotalHours);
-            var rentCost = Math.Round(hall.RentalPricePerHour * totalHoursRent, 2);
+            var rentCost = Math.Round(rentalPricePerHour * totalHoursRent, 2);
             var totalPayment = rentCost;
             foreach (var additionalService in additionalServices)
             {
@@ -360,6 +360,10 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
                 if (userActiveHallRentsInMonthCount > userMaxHallRentsInMonth)
                     return HallRentError.TooMuchActiveHallRentsInMonth;
             }
+
+            var rentedHall = await _unitOfWork.Halls.GetByIdAsync(hallId);
+            if (rentedHall != null && CalculatePaymentAmount(startDate, endDate, rentedHall.RentalPricePerHour, additionalServices) > PaymentLimits.MaxPaymentAmount)
+                return HallRentError.PaymentAmountTooHigh;
 
             if (await _collisionChecker.CheckTimeCollisionsWithEvents((int)defaultHallId, startDate, endDate))
                 return HallRentError.CollisionWithExistingEvent;

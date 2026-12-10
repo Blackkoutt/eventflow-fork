@@ -16,7 +16,7 @@ namespace EventFlowAPI.DB.Entities
         public DateTime? DeleteDate { get; set; }
 
         [Range(0.00, 99.99),
-         Column(TypeName = "NUMERIC(4,2)")]
+         Column(TypeName = "NUMERIC(5,2)")]
         public decimal AddtionalPaymentPercentage { get; set; }
         public string SeatColor { get; set; } = string.Empty;
         public ICollection<Seat> Seats { get; set; } = [];

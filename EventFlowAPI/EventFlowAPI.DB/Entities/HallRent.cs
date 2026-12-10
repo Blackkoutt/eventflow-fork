@@ -22,7 +22,7 @@ namespace EventFlowAPI.DB.Entities
         public TimeSpan Duration => EndDate - StartDate;
 
         [Range(0.00, 99999.99),
-         Column(TypeName = "NUMERIC(7,2)")]
+         Column(TypeName = "NUMERIC(8,2)")]
         public decimal PaymentAmount { get; set; }
 
         public string? HallRentPDFName { get; set; }

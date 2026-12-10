@@ -103,6 +103,30 @@ namespace EventFlowAPI.Tests.Scenarios
         }
 
         [Fact]
+        public async Task A_month_long_rent_of_the_most_expensive_hall_is_accepted()
+        {
+            var user = await _world.RegisterUserAsync();
+            var start = _world.SlotStart(_factory.NextSlot() + 400);
+
+            var response = await _world.RentAsync(user.Client, start, 30 * 24, hallId: 4);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Created, await user.Client.ReadErrorsAsync(response));
+            (await user.Client.ReadJsonAsync(response)).GetProperty("paymentAmount").GetDecimal().ShouldBe(143992.80m);
+        }
+
+        [Fact]
+        public async Task A_rent_above_the_maximum_payment_amount_is_rejected()
+        {
+            var user = await _world.RegisterUserAsync();
+            var start = _world.SlotStart(_factory.NextSlot() + 400);
+
+            var response = await _world.RentAsync(user.Client, start, 6000, hallId: 4);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await user.Client.ReadErrorsAsync(response)).ShouldStartWith("Kwota wynajmu przekracza maksymalną kwotę 999 999,99 zł.");
+        }
+
+        [Fact]
         public async Task Invalid_rents_are_rejected()
         {
             var user = await _world.RegisterUserAsync();

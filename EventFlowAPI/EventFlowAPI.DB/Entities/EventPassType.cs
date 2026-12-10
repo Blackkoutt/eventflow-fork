@@ -15,11 +15,11 @@ namespace EventFlowAPI.DB.Entities
         public int ValidityPeriodInMonths { get; set; }
 
         [Range(0.00, 9999.99),
-         Column(TypeName = "NUMERIC(6,2)")]
+         Column(TypeName = "NUMERIC(8,2)")]
         public decimal Price { get; set; }
 
         [Range(0.00, 99.99),
-        Column(TypeName = "NUMERIC(4,2)")]
+        Column(TypeName = "NUMERIC(5,2)")]
         public decimal RenewalDiscountPercentage { get; set; }
         public bool IsDeleted { get; set; } = false;
         public DateTime? DeleteDate { get; set; }
