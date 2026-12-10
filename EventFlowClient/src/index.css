@@ -4,6 +4,12 @@
 
 @config "../tailwind.config.js";
 
+@layer base {
+  dialog {
+    margin: auto;
+  }
+}
+
 /* IMPORTANT: In "styled" mode you must add the PrimeReact Theme here. Do NOT include in "unstyled" mode
 @import 'primereact/resources/themes/lara-light-blue/theme.css' */
 

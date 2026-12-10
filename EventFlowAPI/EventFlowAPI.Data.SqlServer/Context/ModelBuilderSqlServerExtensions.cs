@@ -13,5 +13,11 @@ namespace EventFlowAPI.Data.SqlServer.Context
             modelBuilder.HasSequence<int>("FestivalIdSequence").StartsAt(4);
             modelBuilder.Entity<Festival>().Property(x => x.Id).UseSequence("FestivalIdSequence");
         }
+
+        internal static void AddSqlServerEnumConversions(this ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<User>().Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            modelBuilder.Entity<Partner>().Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+        }
     }
 }

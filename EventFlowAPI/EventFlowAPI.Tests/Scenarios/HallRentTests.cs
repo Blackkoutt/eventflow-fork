@@ -54,7 +54,7 @@ namespace EventFlowAPI.Tests.Scenarios
         }
 
         [Fact]
-        public async Task Overlapping_rents_of_the_same_hall_are_currently_accepted()
+        public async Task Overlapping_rents_of_the_same_hall_are_rejected()
         {
             var first = await _world.RegisterUserAsync();
             var second = await _world.RegisterUserAsync();
@@ -63,18 +63,33 @@ namespace EventFlowAPI.Tests.Scenarios
 
             var overlapping = await _world.RentAsync(second.Client, start.AddHours(1));
 
-            overlapping.StatusCode.ShouldBe(HttpStatusCode.Created);
+            overlapping.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await second.Client.ReadErrorsAsync(overlapping)).ShouldStartWith("Wynajem sali koliduje z innym istniejącym wynajmem sali.");
         }
 
         [Fact]
-        public async Task Renting_a_hall_during_a_seeded_event_is_currently_accepted()
+        public async Task A_rent_starting_when_another_ends_is_accepted()
+        {
+            var first = await _world.RegisterUserAsync();
+            var second = await _world.RegisterUserAsync();
+            var start = _world.NextFarStart();
+            await RentOkAsync(first.Client, start);
+
+            var adjacent = await _world.RentAsync(second.Client, start.AddHours(2));
+
+            adjacent.StatusCode.ShouldBe(HttpStatusCode.Created, await second.Client.ReadErrorsAsync(adjacent));
+        }
+
+        [Fact]
+        public async Task Renting_a_hall_during_a_seeded_event_is_rejected()
         {
             var user = await _world.RegisterUserAsync();
             var eventStart = DateTime.Today.AddDays(34);
 
             var response = await _world.RentAsync(user.Client, eventStart, 1, hallId: 1);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.Created);
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await user.Client.ReadErrorsAsync(response)).ShouldStartWith("Wynajem sali koliduje z innym istniejącym wydarzeniem.");
         }
 
         [Fact]
@@ -82,9 +97,33 @@ namespace EventFlowAPI.Tests.Scenarios
         {
             var user = await _world.RegisterUserAsync();
 
-            var response = await _world.RentAsync(user.Client, _world.NextFarStart(), 30 * 24);
+            var response = await _world.RentAsync(user.Client, _world.NextFarStart(), 48, hallId: 4);
 
             response.StatusCode.ShouldBe(HttpStatusCode.Created, await user.Client.ReadErrorsAsync(response));
+        }
+
+        [Fact]
+        public async Task A_month_long_rent_of_the_most_expensive_hall_is_accepted()
+        {
+            var user = await _world.RegisterUserAsync();
+            var start = _world.SlotStart(_factory.NextSlot() + 400);
+
+            var response = await _world.RentAsync(user.Client, start, 30 * 24, hallId: 4);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Created, await user.Client.ReadErrorsAsync(response));
+            (await user.Client.ReadJsonAsync(response)).GetProperty("paymentAmount").GetDecimal().ShouldBe(143992.80m);
+        }
+
+        [Fact]
+        public async Task A_rent_above_the_maximum_payment_amount_is_rejected()
+        {
+            var user = await _world.RegisterUserAsync();
+            var start = _world.SlotStart(_factory.NextSlot() + 400);
+
+            var response = await _world.RentAsync(user.Client, start, 6000, hallId: 4);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await user.Client.ReadErrorsAsync(response)).ShouldStartWith("Kwota wynajmu przekracza maksymalną kwotę 999 999,99 zł.");
         }
 
         [Fact]

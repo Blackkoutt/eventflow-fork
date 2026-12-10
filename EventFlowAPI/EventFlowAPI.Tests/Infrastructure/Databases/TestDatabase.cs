@@ -4,6 +4,17 @@ namespace EventFlowAPI.Tests.Infrastructure
     {
         public const string ProviderVariable = "EVENTFLOW_TEST_DB_PROVIDER";
 
+        protected static readonly Dictionary<string, string[]> SeedDateColumns = new()
+        {
+            ["Event"] = ["StartDate", "EndDate"],
+            ["Festival"] = ["StartDate", "EndDate"],
+            ["EventPass"] = ["StartDate", "EndDate"],
+            ["HallRent"] = ["StartDate", "EndDate", "RentDate"],
+            ["Reservation"] = ["ReservationDate", "StartDate", "EndDate"],
+            ["News"] = ["PublicationDate"],
+            ["Users"] = ["RegisteredDate", "DateOfBirth"],
+        };
+
         public abstract string Provider { get; }
 
         public abstract string ConnectionStringName { get; }
@@ -24,6 +35,11 @@ namespace EventFlowAPI.Tests.Infrastructure
             if (string.IsNullOrWhiteSpace(provider) || provider.Equals(SqlServerTestDatabase.ProviderName, StringComparison.OrdinalIgnoreCase))
             {
                 return new SqlServerTestDatabase();
+            }
+
+            if (provider.Equals(PostgresTestDatabase.ProviderName, StringComparison.OrdinalIgnoreCase))
+            {
+                return new PostgresTestDatabase();
             }
 
             throw new NotSupportedException($"The test database for provider '{provider}' is not implemented yet.");

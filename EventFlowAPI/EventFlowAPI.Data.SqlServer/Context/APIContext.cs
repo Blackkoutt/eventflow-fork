@@ -39,6 +39,7 @@ namespace EventFlowAPI.Data.SqlServer.Context
             // Constraints
             modelBuilder.AddEntitiesConstraints();
             modelBuilder.AddSqlServerSequences();
+            modelBuilder.AddSqlServerEnumConversions();
 
             // Relations N:N
             modelBuilder.AddManyToManyRelations();

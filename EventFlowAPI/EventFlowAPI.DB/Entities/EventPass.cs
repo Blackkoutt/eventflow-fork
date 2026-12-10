@@ -19,15 +19,15 @@ namespace EventFlowAPI.DB.Entities
         public DateTime PaymentDate { get; set; }
 
         [Range(0.00, 9999.99),
-         Column(TypeName = "NUMERIC(6,2)")]
+         Column(TypeName = "NUMERIC(8,2)")]
         public decimal PaymentAmount { get; set; }
 
         [Range(0.00, 99.99),
-            Column(TypeName = "NUMERIC(4,2)")]
+            Column(TypeName = "NUMERIC(5,2)")]
         public decimal TotalDiscountPercentage { get; set; }
 
         [Range(0.00, 999.99),
-            Column(TypeName = "NUMERIC(5,2)")]
+            Column(TypeName = "NUMERIC(8,2)")]
         public decimal TotalDiscount { get; set; }
         public string? EventPassJPGName { get; set; } = string.Empty;
         public string? EventPassPDFName { get; set; } = string.Empty;

@@ -13,7 +13,7 @@ namespace EventFlowAPI.DB.Entities
         public string? Description { get; set; }
 
         [Range(0.00, 9999.99),
-         Column(TypeName = "NUMERIC(6,2)")]
+         Column(TypeName = "NUMERIC(8,2)")]
         public decimal Price {  get; set; }
         public bool IsDeleted { get; set; } = false;
         public DateTime? DeleteDate { get; set; }

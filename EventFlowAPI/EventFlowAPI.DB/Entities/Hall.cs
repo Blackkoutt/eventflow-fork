@@ -10,7 +10,7 @@ namespace EventFlowAPI.DB.Entities
         public int HallNr { get; set; }
 
         [Range(0.00, 999.99),
-         Column(TypeName = "NUMERIC(5,2)")]
+         Column(TypeName = "NUMERIC(8,2)")]
         public decimal RentalPricePerHour { get; set; }
 
         public bool IsCopy { get; set; } = false;

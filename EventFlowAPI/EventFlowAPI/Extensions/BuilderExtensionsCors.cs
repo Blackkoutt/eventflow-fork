@@ -10,7 +10,7 @@ namespace EventFlowAPI.Extensions
             {
                 options.AddPolicy(CORSPolicy.AllowSpecificOrigins.ToString(), policy =>
                 {
-                    policy.WithOrigins("http://localhost:5173")
+                    policy.WithOrigins("http://localhost:5173", "https://localhost:5173")
                           .AllowAnyHeader()
                           .AllowAnyMethod()
                           .AllowCredentials();

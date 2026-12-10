@@ -41,6 +41,7 @@
     <ProjectReference Include="..\EventFlowAPI.DB\EventFlowAPI.DB.csproj" />
     <ProjectReference Include="..\EventFlowAPI.Logic\EventFlowAPI.Logic.csproj" />
     <ProjectReference Include="..\EventFlowAPI.Data.SqlServer\EventFlowAPI.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\EventFlowAPI.Data.Postgres\EventFlowAPI.Data.Postgres.csproj" />
     <ProjectReference Include="..\EventFlowAPI.ServiceDefaults\EventFlowAPI.ServiceDefaults.csproj" />
   </ItemGroup>
 

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventFlowAPI.Data.EfCore.Repositories
 {
-    public sealed class EventRepository(DbContext context) : EntityRepository<Event>(context), IEventRepository
+    public class EventRepository(DbContext context) : EntityRepository<Event>(context), IEventRepository
     {
         private IQueryable<Event> WithDetails => Table.Include(e => e.Hall)
                                                       .Include(e => e.Category)
@@ -53,20 +53,18 @@ namespace EventFlowAPI.Data.EfCore.Repositories
 
         public Task<bool> HasCollisionAsync(int defaultHallId, DateTime startDate, DateTime endDate, int? excludedEventId = null)
         {
-            return Table.AnyAsync(e => e.Id != excludedEventId &&
-                                       !e.IsDeleted &&
-                                       e.EndDate >= DateTime.Now &&
-                                       e.Hall.DefaultId == defaultHallId &&
-                                       startDate < e.EndDate &&
-                                       endDate > e.StartDate);
+            return WhereOverlaps(Table.Where(e => e.Id != excludedEventId &&
+                                                  !e.IsDeleted &&
+                                                  e.EndDate >= DateTime.Now &&
+                                                  e.Hall.DefaultId == defaultHallId), startDate, endDate).AnyAsync();
         }
 
         public Task<IReadOnlyList<Event>> GetTakingPlaceInPeriodAsync(DateTime startDate, DateTime endDate)
         {
-            return ToListAsync(Table.AsNoTracking()
-                                    .Include(e => e.Hall)
-                                    .Include(e => e.Category)
-                                    .Where(e => startDate < e.EndDate && endDate > e.StartDate && !e.IsDeleted));
+            return ToListAsync(WhereOverlaps(Table.AsNoTracking()
+                                                  .Include(e => e.Hall)
+                                                  .Include(e => e.Category)
+                                                  .Where(e => !e.IsDeleted), startDate, endDate));
         }
 
         public Task<int> CountAddedInPeriodAsync(DateTime startDate, DateTime endDate)
@@ -77,6 +75,11 @@ namespace EventFlowAPI.Data.EfCore.Repositories
         public Task<int> CountCancelledInPeriodAsync(DateTime startDate, DateTime endDate)
         {
             return Table.CountAsync(e => e.DeleteDate >= startDate && e.DeleteDate <= endDate && e.IsDeleted);
+        }
+
+        protected virtual IQueryable<Event> WhereOverlaps(IQueryable<Event> query, DateTime startDate, DateTime endDate)
+        {
+            return query.Where(e => startDate < e.EndDate && endDate > e.StartDate);
         }
     }
 }
