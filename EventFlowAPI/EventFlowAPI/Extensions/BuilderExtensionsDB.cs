@@ -1,4 +1,5 @@
-﻿using EventFlowAPI.Data.Postgres;
+﻿using EventFlowAPI.Data.Mongo;
+using EventFlowAPI.Data.Postgres;
 using EventFlowAPI.Data.SqlServer;
 using EventFlowAPI.Enums;
 using EventFlowAPI.Logic.Helpers;
@@ -22,6 +23,9 @@ namespace EventFlowAPI.Extensions
                     break;
                 case DatabaseProvider.PostgreSql:
                     builder.Services.AddPostgresDatabase(GetRequiredConnectionString(builder, "PostgresEventFlowDB"));
+                    break;
+                case DatabaseProvider.MongoDb:
+                    builder.Services.AddMongoDatabase(GetRequiredConnectionString(builder, "MongoEventFlowDB"));
                     break;
                 default:
                     throw new NotSupportedException($"The {provider} database provider is not implemented yet.");

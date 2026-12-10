@@ -1,5 +1,5 @@
 ﻿using EventFlowAPI.DB.Entities;
-using EventFlowAPI.Data.EfCore.Queries;
+using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Query.Abstract;
 using EventFlowAPI.Logic.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
