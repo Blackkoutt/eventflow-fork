@@ -4,19 +4,19 @@ using EventFlowAPI.DB.Entities.Abstract;
 using EventFlowAPI.Logic.Enums;
 using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Query.Abstract;
-using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace EventFlowAPI.Data.EfCore.Queries
+namespace EventFlowAPI.Logic.Query
 {
-    internal static class QueryableExtensions
+    public static class QueryableExtensions
     {
         public static IQueryable<TEntity> GetPage<TEntity>(this IQueryable<TEntity> query, int? pageNumber, int? pageSize)
         {
             if(pageNumber != null && pageSize != null)
             {
                 var skipNumber = (int)((pageNumber - 1) * pageSize);
+                ArgumentOutOfRangeException.ThrowIfNegative(skipNumber, nameof(pageNumber));
                 return query.Skip(skipNumber).Take((int)pageSize);
             }
             return query;
@@ -141,7 +141,7 @@ namespace EventFlowAPI.Data.EfCore.Queries
             if (query.MaxPrice != null) queryable = queryable.Where(x => x.PaymentAmount <= query.MaxPrice);
             if (query.PaymentTypeId != null) queryable = queryable.Where(x => (int)x.PaymentType == query.PaymentTypeId);
             if (query.PassTypeId != null) queryable = queryable.Where(x => x.PassTypeId == query.PassTypeId);
-            if (!string.IsNullOrEmpty(query.UserName)) queryable = queryable.Where(x => $"{x.User.Name} {x.User.Surname}".Contains(query.UserName));
+            if (!string.IsNullOrEmpty(query.UserName)) queryable = queryable.Where(x => (x.User.Name + " " + x.User.Surname).Contains(query.UserName));
             queryable = queryable.SortBy(query.SortBy, query.SortDirection);
             return queryable;
         }
@@ -178,7 +178,7 @@ namespace EventFlowAPI.Data.EfCore.Queries
             if (query.IsFestivalReservation == false) queryable = queryable.Where(x => x.Ticket.FestivalId == null);
             if (query.MinPrice != null) queryable = queryable.Where(x => x.PaymentAmount >= query.MinPrice);
             if (query.MaxPrice != null) queryable = queryable.Where(x => x.PaymentAmount <= query.MaxPrice);
-            if (!string.IsNullOrEmpty(query.UserName)) queryable = queryable.Where(x => $"{x.User.Name} {x.User.Surname}".Contains(query.UserName));
+            if (!string.IsNullOrEmpty(query.UserName)) queryable = queryable.Where(x => (x.User.Name + " " + x.User.Surname).Contains(query.UserName));
             if (query.PaymentTypeId != null) queryable = queryable.Where(x => (int)x.PaymentType == query.PaymentTypeId);
             if (query.ReservationByEventPass == true) queryable = queryable.Where(x => x.EventPassId != null);
             if (query.ReservationByEventPass == false) queryable = queryable.Where(x => x.EventPassId == null);

@@ -3,10 +3,6 @@ using EventFlowAPI.Tests.Infrastructure;
 
 namespace EventFlowAPI.Tests.Queries
 {
-    public record Expectation(string Query, int Status, int[] Ids);
-
-    public record QueryCase(string Role, string Route, Expectation[] Expectations);
-
     [Collection(ReadOnlyApiCollection.Name)]
     public class QueryFilterTests
     {
@@ -88,9 +84,9 @@ namespace EventFlowAPI.Tests.Queries
                 Ok("IsFestivalReservation=true", 5, 6, 7, 8),
                 Ok("MinPrice=30", 2),
                 Ok("MaxPrice=30", 1, 3, 4, 5, 6, 7, 8),
-                Fails("UserName=Mateusz2", 500),
-                Fails("UserName=Mateusz2%20Strapczuk2", 500),
-                Fails("UserName=zzzz", 500),
+                Ok("UserName=Mateusz2", 2, 5, 6, 7, 8),
+                Ok("UserName=Mateusz2%20Strapczuk2", 2, 5, 6, 7, 8),
+                Ok("UserName=zzzz"),
                 Ok("PaymentTypeId=1", 1, 2, 3, 4, 5, 6, 7, 8),
                 Ok("ReservationByEventPass=true"),
                 Ok("TicketTypeId=1", 1, 2, 3, 4, 5, 6),
@@ -146,8 +142,8 @@ namespace EventFlowAPI.Tests.Queries
                 Ok("MaxPrice=100"),
                 Ok("PaymentTypeId=1", 1, 2, 3),
                 Ok("PassTypeId=1"),
-                Fails("UserName=Mateusz2", 500),
-                Fails("UserName=zzzz", 500),
+                Ok("UserName=Mateusz2", 1),
+                Ok("UserName=zzzz"),
                 Ok("SortBy=PaymentAmount&SortDirection=DESC", 2, 1, 3),
                 Ok("PageNumber=1&PageSize=2", 1, 2),
                 Ok("PageNumber=2&PageSize=2", 3),

@@ -28,6 +28,8 @@ namespace EventFlowAPI.AppHost.Extensions
         internal static IResourceBuilder<MongoDBDatabaseResource> AddMongoContainer(this IDistributedApplicationBuilder builder)
         {
             var mongo = builder.AddMongoDB("mongodb")
+                .WithReplicaSet()
+                .WithArgs("--setParameter", "tlsWithholdClientCertificate=true")
                 .WithDataVolume("eventflow-mongodb-data")
                 .WithLifetime(ContainerLifetime.Persistent)
                 .WithDbGate(dbGate => dbGate.ConfigureDbGate());

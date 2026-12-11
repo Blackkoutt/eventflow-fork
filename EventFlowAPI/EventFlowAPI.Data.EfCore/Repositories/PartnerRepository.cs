@@ -1,7 +1,6 @@
 using EventFlowAPI.Data.EfCore.Repositories.BaseRepositories;
 using EventFlowAPI.DB.Entities;
 using EventFlowAPI.DB.Entities.Enums;
-using EventFlowAPI.Data.EfCore.Queries;
 using EventFlowAPI.Logic.Query;
 using EventFlowAPI.Logic.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;

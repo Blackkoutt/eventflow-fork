@@ -567,14 +567,6 @@ namespace EventFlowAPI.Logic.Services.CRUDServices.Services
             return Error.None;
         }
 
-        private sealed record FestivalRelations(
-            List<int> EventIds,
-            List<int> MediaPatronIds,
-            List<int> OrganizerIds,
-            List<int> SponsorIds,
-            ICollection<Event_FestivalTicketRequestDto> FestivalTickets);
-
-
         public async Task<ICollection<Festival>> CancelFestivalIfEssential(IEnumerable<Event> eventsToDelete)
         {
             var deletedEventIds = eventsToDelete.Select(e => e.Id).ToHashSet();

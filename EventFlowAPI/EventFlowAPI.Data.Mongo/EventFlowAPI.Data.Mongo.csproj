@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EventFlowAPI.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EventFlowAPI.DB\EventFlowAPI.DB.csproj" />
+    <ProjectReference Include="..\EventFlowAPI.Logic\EventFlowAPI.Logic.csproj" />
+    <ProjectReference Include="..\EventFlowAPI.Data.Seed\EventFlowAPI.Data.Seed.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+  </ItemGroup>
+
+</Project>

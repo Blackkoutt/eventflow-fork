@@ -5,8 +5,6 @@ using System.Text.Json;
 
 namespace EventFlowAPI.Tests.Infrastructure
 {
-    public record RegisteredUser(ApiClient Client, string Id, string Email);
-
     public class ScenarioWorld
     {
         public const int PayUPaymentId = 1;

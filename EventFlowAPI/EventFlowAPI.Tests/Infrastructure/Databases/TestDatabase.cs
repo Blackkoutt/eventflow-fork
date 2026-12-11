@@ -42,6 +42,11 @@ namespace EventFlowAPI.Tests.Infrastructure
                 return new PostgresTestDatabase();
             }
 
+            if (provider.Equals(MongoTestDatabase.ProviderName, StringComparison.OrdinalIgnoreCase))
+            {
+                return new MongoTestDatabase();
+            }
+
             throw new NotSupportedException($"The test database for provider '{provider}' is not implemented yet.");
         }
     }

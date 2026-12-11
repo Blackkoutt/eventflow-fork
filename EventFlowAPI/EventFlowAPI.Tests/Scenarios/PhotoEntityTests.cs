@@ -3,8 +3,6 @@ using EventFlowAPI.Tests.Infrastructure;
 
 namespace EventFlowAPI.Tests.Scenarios
 {
-    public record PhotoCase(string Route, string CreatePhotoField, string UpdatePhotoField, string NameField, bool Updatable = true, bool HasSeededImage = true, string? Kind = null);
-
     public class PhotoEntityTests : IClassFixture<ApiFactory>
     {
         private static readonly Dictionary<string, PhotoCase> Cases = new()
