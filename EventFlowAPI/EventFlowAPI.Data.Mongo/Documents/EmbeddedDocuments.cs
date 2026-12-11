@@ -16,8 +16,8 @@ namespace EventFlowAPI.Data.Mongo.Documents
     {
         public decimal TotalLength { get; set; }
         public decimal TotalWidth { get; set; }
-        public double? StageLength { get; set; }
-        public double? StageWidth { get; set; }
+        public decimal? StageLength { get; set; }
+        public decimal? StageWidth { get; set; }
     }
 
     internal sealed class HallTypeReferenceDocument

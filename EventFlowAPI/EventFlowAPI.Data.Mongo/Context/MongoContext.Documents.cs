@@ -162,8 +162,8 @@ namespace EventFlowAPI.Data.Mongo.Context
             {
                 TotalLength = hall.TotalLength,
                 TotalWidth = hall.TotalWidth,
-                StageLength = hall.StageLength,
-                StageWidth = hall.StageWidth
+                StageLength = (decimal?)hall.StageLength,
+                StageWidth = (decimal?)hall.StageWidth
             };
         }
 
