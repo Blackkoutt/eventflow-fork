@@ -477,11 +477,76 @@ namespace EventFlowAPI.Data.Mongo.Context
                     continue;
                 }
 
-                var replaceFilter = new BsonDocument("_id", bson["_id"]);
-                var options = new ReplaceOptions { IsUpsert = true };
-                writes.Add(new PendingWrite(entity, document, bson, snapshot, session => session == null
-                    ? collection.ReplaceOneAsync(replaceFilter, document, options)
-                    : collection.ReplaceOneAsync(session, replaceFilter, document, options)));
+                var idFilter = new BsonDocument("_id", bson["_id"]);
+                if (snapshot == null)
+                {
+                    var options = new ReplaceOptions { IsUpsert = true };
+                    writes.Add(new PendingWrite(entity, document, bson, snapshot, session => session == null
+                        ? collection.ReplaceOneAsync(idFilter, document, options)
+                        : collection.ReplaceOneAsync(session, idFilter, document, options)));
+                    continue;
+                }
+
+                var update = BuildUpdate(snapshot, bson);
+                writes.Add(new PendingWrite(entity, document, bson, snapshot, session => UpdateAsync(collection, session, idFilter, update)));
+            }
+        }
+
+        private static async Task UpdateAsync<TDocument>(IMongoCollection<TDocument> collection, IClientSessionHandle? session, BsonDocument filter, BsonDocument update)
+        {
+            var result = session == null
+                ? await collection.UpdateOneAsync(filter, update)
+                : await collection.UpdateOneAsync(session, filter, update);
+            if (result.MatchedCount == 0)
+            {
+                throw new InvalidOperationException($"The document {filter["_id"]} in {collection.CollectionNamespace.CollectionName} was deleted by another operation.");
+            }
+        }
+
+        private static BsonDocument BuildUpdate(BsonDocument previous, BsonDocument current)
+        {
+            var set = new BsonDocument();
+            var unset = new BsonDocument();
+            CollectChanges(previous, current, "", set, unset);
+            var update = new BsonDocument();
+            if (set.ElementCount > 0)
+            {
+                update["$set"] = set;
+            }
+
+            if (unset.ElementCount > 0)
+            {
+                update["$unset"] = unset;
+            }
+
+            return update;
+        }
+
+        private static void CollectChanges(BsonDocument previous, BsonDocument current, string prefix, BsonDocument set, BsonDocument unset)
+        {
+            foreach (var element in current)
+            {
+                var path = prefix + element.Name;
+                if (!previous.TryGetValue(element.Name, out var old))
+                {
+                    set[path] = element.Value;
+                }
+                else if (old is BsonDocument oldDocument && element.Value is BsonDocument newDocument)
+                {
+                    CollectChanges(oldDocument, newDocument, path + ".", set, unset);
+                }
+                else if (!old.Equals(element.Value))
+                {
+                    set[path] = element.Value;
+                }
+            }
+
+            foreach (var element in previous)
+            {
+                if (!current.Contains(element.Name))
+                {
+                    unset[prefix + element.Name] = "";
+                }
             }
         }
 
