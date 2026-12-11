@@ -275,9 +275,16 @@ namespace EventFlowAPI.Data.Mongo.Context
                 {
                     ticket.EventId = eventEntity.Id;
                     ticket.Event = eventEntity;
-                    if (ticket.Festival != null)
+                    if (ticket.Festival != null && ticket.Festival.Id != ticket.FestivalId)
                     {
-                        ticket.FestivalId = ticket.Festival.Id;
+                        if (KeyChanged(ticket, nameof(Ticket.FestivalId), ticket.FestivalId))
+                        {
+                            ticket.Festival = ticket.FestivalId is int festivalId ? TrackedFestivals.GetValueOrDefault(festivalId) : null;
+                        }
+                        else
+                        {
+                            ticket.FestivalId = ticket.Festival.Id;
+                        }
                     }
 
                     ticket.TicketType = Reconcile(ticket, nameof(Ticket.TicketTypeId), ticket.TicketType, ticket.TicketTypeId, id => ticket.TicketTypeId = id, TrackedTicketTypes)!;
@@ -374,6 +381,7 @@ namespace EventFlowAPI.Data.Mongo.Context
                     foreach (var ticket in eventEntity.Tickets)
                     {
                         _originalKeys[(ticket, nameof(Ticket.TicketTypeId))] = ticket.TicketTypeId;
+                        _originalKeys[(ticket, nameof(Ticket.FestivalId))] = ticket.FestivalId;
                     }
 
                     break;

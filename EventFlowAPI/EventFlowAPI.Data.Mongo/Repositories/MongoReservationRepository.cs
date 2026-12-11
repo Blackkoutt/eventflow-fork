@@ -79,12 +79,7 @@ namespace EventFlowAPI.Data.Mongo.Repositories
 
         public async Task<IReadOnlyList<Reservation>> GetActiveForDefaultHallAsync(int? defaultHallId)
         {
-            if (defaultHallId == null)
-            {
-                return [];
-            }
-
-            var eventIds = await GetEventIdsAsync(Builders<EventDocument>.Filter.Eq(document => document.Hall.DefaultHallId, defaultHallId.Value));
+            var eventIds = await GetEventIdsAsync(Builders<EventDocument>.Filter.Eq(document => document.Hall.DefaultHallId, defaultHallId));
             if (eventIds.Count == 0)
             {
                 return [];

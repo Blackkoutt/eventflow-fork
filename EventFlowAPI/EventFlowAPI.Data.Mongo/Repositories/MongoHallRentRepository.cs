@@ -56,14 +56,9 @@ namespace EventFlowAPI.Data.Mongo.Repositories
 
         public async Task<IReadOnlyList<HallRent>> GetActiveForDefaultHallAsync(int? defaultHallId)
         {
-            if (defaultHallId == null)
-            {
-                return [];
-            }
-
             var filter = NotDeleted &
                          Filter.Gt(document => document.EndDate, DateTime.Now) &
-                         Filter.Eq(document => document.Hall.DefaultHallId, defaultHallId.Value);
+                         Filter.Eq(document => document.Hall.DefaultHallId, defaultHallId);
             return await FindAsync(filter, ById);
         }
 

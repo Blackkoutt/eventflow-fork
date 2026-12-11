@@ -41,7 +41,14 @@ namespace EventFlowAPI.Data.Mongo.Repositories
             find = find.Sort(BuildSort(query.SortBy, query.SortDirection));
             if (query.PageNumber != null && query.PageSize != null)
             {
-                find = find.Skip((query.PageNumber.Value - 1) * query.PageSize.Value).Limit(query.PageSize.Value);
+                var skip = (query.PageNumber.Value - 1) * query.PageSize.Value;
+                ArgumentOutOfRangeException.ThrowIfNegative(skip, nameof(query.PageNumber));
+                if (query.PageSize.Value <= 0)
+                {
+                    return [];
+                }
+
+                find = find.Skip(skip).Limit(query.PageSize.Value);
             }
 
             var documents = await find.ToListAsync();

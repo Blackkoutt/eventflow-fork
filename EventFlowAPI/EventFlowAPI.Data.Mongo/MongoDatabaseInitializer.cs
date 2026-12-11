@@ -131,12 +131,23 @@ namespace EventFlowAPI.Data.Mongo
             });
         }
 
+        private async Task DropOutdatedSeatIndexAsync(CancellationToken cancellationToken)
+        {
+            var indexes = await (await context.Reservations.Indexes.ListAsync(cancellationToken)).ToListAsync(cancellationToken);
+            var seatIndex = indexes.FirstOrDefault(index => index["name"] == "seatId_active_unique");
+            if (seatIndex != null && (!seatIndex.TryGetValue("partialFilterExpression", out var filter) || !filter.AsBsonDocument.Contains("seats.0")))
+            {
+                await context.Reservations.Indexes.DropOneAsync("seatId_active_unique", cancellationToken);
+            }
+        }
+
         private async Task CreateIndexesAsync(CancellationToken cancellationToken)
         {
             await context.Users.Indexes.CreateOneAsync(new CreateIndexModel<UserDocument>(
                 Builders<UserDocument>.IndexKeys.Ascending(document => document.Email),
                 new CreateIndexOptions { Unique = true, Name = "email_unique" }), cancellationToken: cancellationToken);
 
+            await DropOutdatedSeatIndexAsync(cancellationToken);
             await context.Reservations.Indexes.CreateManyAsync(
             [
                 new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.UserId), new CreateIndexOptions { Name = "userId" }),
@@ -151,7 +162,8 @@ namespace EventFlowAPI.Data.Mongo
                     {
                         Name = "seatId_active_unique",
                         Unique = true,
-                        PartialFilterExpression = Builders<ReservationDocument>.Filter.Eq(document => document.IsDeleted, false)
+                        PartialFilterExpression = Builders<ReservationDocument>.Filter.Eq(document => document.IsDeleted, false) &
+                                                  Builders<ReservationDocument>.Filter.Exists("seats.0")
                     })
             ], cancellationToken);
 

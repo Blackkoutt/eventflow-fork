@@ -45,7 +45,7 @@ namespace EventFlowAPI.Data.Mongo.Repositories
         {
             var nameOrColor = Filter.Or(
                 NameEquals("name", name),
-                NameEquals("seatColor", seatColor));
+                Filter.Eq(document => document.SeatColor, seatColor));
             return await AnyAsync(Filter.And(IdNot(excludedId), Filter.Eq(document => document.IsDeleted, false), nameOrColor));
         }
 
