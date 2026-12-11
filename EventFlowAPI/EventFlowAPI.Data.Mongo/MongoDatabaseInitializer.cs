@@ -131,31 +131,15 @@ namespace EventFlowAPI.Data.Mongo
             });
         }
 
-        private async Task DropOutdatedSeatIndexAsync(CancellationToken cancellationToken)
-        {
-            var indexes = await (await context.Reservations.Indexes.ListAsync(cancellationToken)).ToListAsync(cancellationToken);
-            var seatIndex = indexes.FirstOrDefault(index => index["name"] == "seatId_active_unique");
-            if (seatIndex != null && (!seatIndex.TryGetValue("partialFilterExpression", out var filter) || !filter.AsBsonDocument.Contains("seats.0")))
-            {
-                await context.Reservations.Indexes.DropOneAsync("seatId_active_unique", cancellationToken);
-            }
-        }
-
         private async Task CreateIndexesAsync(CancellationToken cancellationToken)
         {
             await context.Users.Indexes.CreateOneAsync(new CreateIndexModel<UserDocument>(
                 Builders<UserDocument>.IndexKeys.Ascending(document => document.Email),
                 new CreateIndexOptions { Unique = true, Name = "email_unique" }), cancellationToken: cancellationToken);
 
-            await DropOutdatedSeatIndexAsync(cancellationToken);
             await context.Reservations.Indexes.CreateManyAsync(
             [
                 new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.UserId), new CreateIndexOptions { Name = "userId" }),
-                new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.EventId), new CreateIndexOptions { Name = "eventId" }),
-                new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.FestivalId), new CreateIndexOptions { Name = "festivalId" }),
-                new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.EventPassId), new CreateIndexOptions { Name = "eventPassId" }),
-                new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.Ticket.TicketId), new CreateIndexOptions { Name = "ticketId" }),
-                new CreateIndexModel<ReservationDocument>(Builders<ReservationDocument>.IndexKeys.Ascending(document => document.Payment.PaidAt), new CreateIndexOptions { Name = "paidAt" }),
                 new CreateIndexModel<ReservationDocument>(
                     Builders<ReservationDocument>.IndexKeys.Ascending("seats.seatId"),
                     new CreateIndexOptions<ReservationDocument>
@@ -167,16 +151,12 @@ namespace EventFlowAPI.Data.Mongo
                     })
             ], cancellationToken);
 
-            await context.EventPasses.Indexes.CreateManyAsync(
-            [
-                new CreateIndexModel<EventPassDocument>(Builders<EventPassDocument>.IndexKeys.Ascending(document => document.UserId), new CreateIndexOptions { Name = "userId" }),
-                new CreateIndexModel<EventPassDocument>(Builders<EventPassDocument>.IndexKeys.Ascending(document => document.Payment.PaidAt), new CreateIndexOptions { Name = "paidAt" })
-            ], cancellationToken);
+            await context.EventPasses.Indexes.CreateOneAsync(new CreateIndexModel<EventPassDocument>(
+                Builders<EventPassDocument>.IndexKeys.Ascending(document => document.UserId), new CreateIndexOptions { Name = "userId" }), cancellationToken: cancellationToken);
 
             await context.HallRents.Indexes.CreateManyAsync(
             [
                 new CreateIndexModel<HallRentDocument>(Builders<HallRentDocument>.IndexKeys.Ascending(document => document.UserId), new CreateIndexOptions { Name = "userId" }),
-                new CreateIndexModel<HallRentDocument>(Builders<HallRentDocument>.IndexKeys.Ascending(document => document.Hall.HallId), new CreateIndexOptions { Name = "hallId" }),
                 new CreateIndexModel<HallRentDocument>(
                     Builders<HallRentDocument>.IndexKeys.Ascending(document => document.Hall.DefaultHallId).Ascending(document => document.StartDate).Ascending(document => document.EndDate),
                     new CreateIndexOptions { Name = "collisions" })
@@ -188,19 +168,7 @@ namespace EventFlowAPI.Data.Mongo
                 new CreateIndexModel<EventDocument>(
                     Builders<EventDocument>.IndexKeys.Ascending(document => document.Hall.DefaultHallId).Ascending(document => document.StartDate).Ascending(document => document.EndDate),
                     new CreateIndexOptions { Name = "collisions" }),
-                new CreateIndexModel<EventDocument>(Builders<EventDocument>.IndexKeys.Ascending(document => document.Hall.HallId), new CreateIndexOptions { Name = "hallId" }),
-                new CreateIndexModel<EventDocument>(Builders<EventDocument>.IndexKeys.Ascending("tickets.festivalId"), new CreateIndexOptions { Name = "ticketFestivalId" }),
-                new CreateIndexModel<EventDocument>(Builders<EventDocument>.IndexKeys.Ascending("tickets.ticketId"), new CreateIndexOptions { Name = "ticketId" }),
-                new CreateIndexModel<EventDocument>(Builders<EventDocument>.IndexKeys.Ascending("hall.seats.seatId"), new CreateIndexOptions { Name = "seatId" })
-            ], cancellationToken);
-
-            await context.Halls.Indexes.CreateOneAsync(new CreateIndexModel<HallDocument>(
-                Builders<HallDocument>.IndexKeys.Ascending("seats.seatId"), new CreateIndexOptions { Name = "seatId" }), cancellationToken: cancellationToken);
-
-            await context.Festivals.Indexes.CreateManyAsync(
-            [
-                new CreateIndexModel<FestivalDocument>(Builders<FestivalDocument>.IndexKeys.Ascending("events.eventId"), new CreateIndexOptions { Name = "eventId" }),
-                new CreateIndexModel<FestivalDocument>(Builders<FestivalDocument>.IndexKeys.Ascending("partners.partnerId"), new CreateIndexOptions { Name = "partnerId" })
+                new CreateIndexModel<EventDocument>(Builders<EventDocument>.IndexKeys.Ascending("tickets.festivalId"), new CreateIndexOptions { Name = "ticketFestivalId" })
             ], cancellationToken);
         }
 
