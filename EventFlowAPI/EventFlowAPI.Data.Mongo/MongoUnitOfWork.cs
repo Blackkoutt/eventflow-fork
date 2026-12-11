@@ -34,26 +34,7 @@ namespace EventFlowAPI.Data.Mongo
 
         public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
         {
-            var session = await context.BeginTransactionAsync(cancellationToken);
-            return new MongoTransaction(session);
-        }
-    }
-
-    internal sealed class MongoTransaction(IUnitOfWorkSession session) : IUnitOfWorkTransaction
-    {
-        public Task CommitAsync(CancellationToken cancellationToken = default)
-        {
-            return session.CommitAsync(cancellationToken);
-        }
-
-        public Task RollbackAsync(CancellationToken cancellationToken = default)
-        {
-            return session.RollbackAsync(cancellationToken);
-        }
-
-        public ValueTask DisposeAsync()
-        {
-            return session.DisposeAsync();
+            return await context.BeginTransactionAsync(cancellationToken);
         }
     }
 }

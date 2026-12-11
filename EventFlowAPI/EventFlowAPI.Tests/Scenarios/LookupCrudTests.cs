@@ -3,8 +3,6 @@ using EventFlowAPI.Tests.Infrastructure;
 
 namespace EventFlowAPI.Tests.Scenarios
 {
-    public record LookupCase(string Route, Dictionary<string, object> Create, Dictionary<string, object> Update, object Invalid, string UpdatedField);
-
     public class LookupCrudTests : IClassFixture<ApiFactory>
     {
         private static readonly Dictionary<string, LookupCase> Cases = new()

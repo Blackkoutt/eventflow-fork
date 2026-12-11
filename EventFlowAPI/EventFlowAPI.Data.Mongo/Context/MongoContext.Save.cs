@@ -1,4 +1,3 @@
-using EventFlowAPI.Data.Mongo.Documents;
 using EventFlowAPI.DB.Entities;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -697,7 +696,5 @@ namespace EventFlowAPI.Data.Mongo.Context
                     break;
             }
         }
-
-        private sealed record PendingWrite(object Entity, object? Document, BsonDocument? Bson, BsonDocument? Previous, Func<IClientSessionHandle?, Task> Execute);
     }
 }

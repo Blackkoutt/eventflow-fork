@@ -6,6 +6,4 @@ namespace EventFlowAPI.Logic.Repositories.Interfaces
     {
         public static PaymentSummary Empty { get; } = new(0, 0, new Dictionary<PaymentType, int>());
     }
-
-    public sealed record TicketIncome(int ReservationsCount, decimal Total);
 }

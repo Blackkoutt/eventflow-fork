@@ -2,7 +2,6 @@ using EventFlowAPI.DB.Entities;
 using EventFlowAPI.Data.Mongo.Context;
 using EventFlowAPI.Data.Mongo.Documents;
 using EventFlowAPI.Logic.Query;
-using EventFlowAPI.Logic.Repositories.Interfaces.BaseInterfaces;
 using EventFlowAPI.Logic.Repositories.Interfaces;
 using MongoDB.Driver;
 

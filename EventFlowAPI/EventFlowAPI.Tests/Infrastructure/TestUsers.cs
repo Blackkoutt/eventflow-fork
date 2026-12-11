@@ -1,7 +1,5 @@
 namespace EventFlowAPI.Tests.Infrastructure
 {
-    public record TestUser(string Id, string Email, string Password);
-
     public static class TestUsers
     {
         public static readonly TestUser Admin = new("1", "admin@gmail.com", "admin123");

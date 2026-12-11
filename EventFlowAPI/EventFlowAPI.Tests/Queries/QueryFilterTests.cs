@@ -3,10 +3,6 @@ using EventFlowAPI.Tests.Infrastructure;
 
 namespace EventFlowAPI.Tests.Queries
 {
-    public record Expectation(string Query, int Status, int[] Ids);
-
-    public record QueryCase(string Role, string Route, Expectation[] Expectations);
-
     [Collection(ReadOnlyApiCollection.Name)]
     public class QueryFilterTests
     {

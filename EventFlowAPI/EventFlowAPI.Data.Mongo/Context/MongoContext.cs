@@ -1,5 +1,6 @@
 using EventFlowAPI.Data.Mongo.Documents;
 using EventFlowAPI.DB.Entities;
+using EventFlowAPI.Logic.UnitOfWork;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -85,7 +86,7 @@ namespace EventFlowAPI.Data.Mongo.Context
             return _deleted.Contains(entity);
         }
 
-        public async Task<IUnitOfWorkSession> BeginTransactionAsync(CancellationToken cancellationToken)
+        public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken)
         {
             if (Session != null)
             {
@@ -95,7 +96,7 @@ namespace EventFlowAPI.Data.Mongo.Context
             var session = await Database.Client.StartSessionAsync(cancellationToken: cancellationToken);
             session.StartTransaction();
             Session = session;
-            return new UnitOfWorkSession(this, session);
+            return new MongoTransaction(this, session);
         }
 
         internal void EndTransaction(IClientSessionHandle session)
@@ -162,68 +163,5 @@ namespace EventFlowAPI.Data.Mongo.Context
             _snapshots.Remove(entity);
             _documents.Remove(entity);
         }
-    }
-
-    internal interface IUnitOfWorkSession : IAsyncDisposable
-    {
-        Task CommitAsync(CancellationToken cancellationToken);
-
-        Task RollbackAsync(CancellationToken cancellationToken);
-    }
-
-    internal sealed class UnitOfWorkSession(MongoContext context, IClientSessionHandle session) : IUnitOfWorkSession
-    {
-        private bool _completed;
-
-        public async Task CommitAsync(CancellationToken cancellationToken)
-        {
-            await session.CommitTransactionAsync(cancellationToken);
-            _completed = true;
-            context.EndTransaction(session);
-        }
-
-        public async Task RollbackAsync(CancellationToken cancellationToken)
-        {
-            if (session.IsInTransaction)
-            {
-                await session.AbortTransactionAsync(cancellationToken);
-            }
-
-            _completed = true;
-            context.EndTransaction(session);
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            if (!_completed && session.IsInTransaction)
-            {
-                await session.AbortTransactionAsync();
-            }
-
-            context.EndTransaction(session);
-            session.Dispose();
-        }
-    }
-
-    internal static class CollectionNames
-    {
-        public const string Users = "users";
-        public const string TicketTypes = "ticketTypes";
-        public const string SeatTypes = "seatTypes";
-        public const string EventPassTypes = "eventPassTypes";
-        public const string EventCategories = "eventCategories";
-        public const string AdditionalServices = "additionalServices";
-        public const string Equipment = "equipment";
-        public const string HallTypes = "hallTypes";
-        public const string Halls = "halls";
-        public const string Events = "events";
-        public const string Festivals = "festivals";
-        public const string Partners = "partners";
-        public const string Reservations = "reservations";
-        public const string EventPasses = "eventPasses";
-        public const string HallRents = "hallRents";
-        public const string News = "news";
-        public const string Faq = "faq";
-        public const string Counters = "counters";
     }
 }

@@ -20,8 +20,6 @@ namespace EventFlowAPI.Tests.Queries
             "/api/News", "/api/HallTypes", "/api/Halls", "/api/Events", "/api/Festivals",
         };
 
-        private record Visibility(string Role, string Path, int Status, int[] Ids);
-
         private static Visibility Ok(string role, string path, params int[] ids) => new(role, path, 200, ids);
 
         private static Visibility Fails(string role, string path, int status) => new(role, path, status, Array.Empty<int>());
